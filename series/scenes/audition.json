@@ -12,26 +12,8 @@
   },
   {
    "who": "boy",
-   "emotion": "excited",
-   "text": "No way! We actually found it!",
-   "pause": 0.45
-  },
-  {
-   "who": "boy",
    "emotion": "nervous",
    "text": "Guys? I don't think we're alone in here.",
-   "pause": 0.45
-  },
-  {
-   "who": "boy",
-   "emotion": "surprised",
-   "text": "Wait. That's my name on the wall!",
-   "pause": 0.45
-  },
-  {
-   "who": "boy",
-   "emotion": "sad",
-   "text": "I just wanted everything to go back to normal.",
    "pause": 0.45
   },
   {
@@ -54,26 +36,8 @@
   },
   {
    "who": "girl",
-   "emotion": "nervous",
-   "text": "Okay, stay close. Something feels wrong.",
-   "pause": 0.45
-  },
-  {
-   "who": "girl",
-   "emotion": "surprised",
-   "text": "What? How did you get in here?",
-   "pause": 0.45
-  },
-  {
-   "who": "girl",
    "emotion": "sad",
    "text": "I really thought she was my friend.",
-   "pause": 0.45
-  },
-  {
-   "who": "girl",
-   "emotion": "angry",
-   "text": "Stop it! You're going to get somebody hurt!",
    "pause": 0.45
   },
   {
@@ -95,24 +59,6 @@
    "pause": 0.45
   },
   {
-   "who": "funny",
-   "emotion": "surprised",
-   "text": "Did that chicken just talk?",
-   "pause": 0.45
-  },
-  {
-   "who": "funny",
-   "emotion": "sad",
-   "text": "I dropped my sandwich, and nobody even cares.",
-   "pause": 0.45
-  },
-  {
-   "who": "funny",
-   "emotion": "angry",
-   "text": "Hey! That was my last cookie!",
-   "pause": 0.45
-  },
-  {
    "who": "mysterious",
    "emotion": "neutral",
    "text": "You don't need to know my name yet.",
@@ -120,32 +66,8 @@
   },
   {
    "who": "mysterious",
-   "emotion": "excited",
-   "text": "It's happening. Just like I said it would.",
-   "pause": 0.45
-  },
-  {
-   "who": "mysterious",
    "emotion": "nervous",
    "text": "Keep your voice down. It listens.",
-   "pause": 0.45
-  },
-  {
-   "who": "mysterious",
-   "emotion": "surprised",
-   "text": "You can see it too?",
-   "pause": 0.45
-  },
-  {
-   "who": "mysterious",
-   "emotion": "sad",
-   "text": "I had friends here, once.",
-   "pause": 0.45
-  },
-  {
-   "who": "mysterious",
-   "emotion": "angry",
-   "text": "I told you not to open that door.",
    "pause": 0.45
   },
   {
@@ -156,32 +78,8 @@
   },
   {
    "who": "villain",
-   "emotion": "excited",
-   "text": "At last. The final piece.",
-   "pause": 0.45
-  },
-  {
-   "who": "villain",
-   "emotion": "nervous",
-   "text": "Careful. Even I don't go down there.",
-   "pause": 0.45
-  },
-  {
-   "who": "villain",
    "emotion": "surprised",
    "text": "Interesting. You're smarter than you look.",
-   "pause": 0.45
-  },
-  {
-   "who": "villain",
-   "emotion": "sad",
-   "text": "I was just like you, a long time ago.",
-   "pause": 0.45
-  },
-  {
-   "who": "villain",
-   "emotion": "angry",
-   "text": "You should not have come back here.",
    "pause": 0.45
   }
  ]

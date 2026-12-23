@@ -1,18 +1,49 @@
 """dialogue.py scenes/NAME.json  ->  audio/NAME.wav, NAME.mp4 (preview cards), NAME.timeline.json (cue times for mouth movement)
 Voices come only from voices.json, so a character always sounds the same. Lines: {"who","emotion","text","pause"}."""
-import sys,os,json,subprocess,tempfile
+import sys,os,re,json,subprocess,tempfile,hashlib,difflib
 import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 from PIL import Image,ImageDraw,ImageFont
 SR=24000; here=os.path.dirname(os.path.abspath(__file__)); V=json.load(open(here+'/voices.json'))
-def say(k,who,emo,text,tmp):
+def base_say(k,who,emo,text,tmp):
+    """Plain engine. Only used to make each character's reference clip (refs/*.flac)."""
     c=V['characters'][who]; e=V['emotions'][emo]; z=V['emotion_scale'][who]
     style=sum(w*k.get_voice_style(n) for n,w in c['voice'].items())  # a fixed blend of voices is the character's identity
     x,_=k.create(text,voice=style.astype('float32'),speed=c['speed']*(1+(e['speed']-1)*z),lang='en-us')
     nz=np.where(np.abs(x)>.01)[0]; x=x[max(0,nz[0]-500):nz[-1]+2000]
     sf.write(tmp+'/i.wav',x,SR); r=2**((c['pitch']+e['pitch']*z)/12)
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',tmp+'/i.wav','-af',f'rubberband=pitch={r:.6f}:pitchq=quality:formant=preserved,highpass=f=70,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=6500:t=q:w=1.2:g=-3,acompressor=threshold=-20dB:ratio=2:attack=8:release=120',tmp+'/o.wav'],check=True)
-    y,_=sf.read(tmp+'/o.wav'); loud=np.sqrt((y[np.abs(y)>.02]**2).mean()); return room(y/loud*.13*(1+(e['gain']-1)*z))
+    y,_=sf.read(tmp+'/o.wav'); loud=np.sqrt((y[np.abs(y)>.02]**2).mean()); return y/loud*.13*(1+(e['gain']-1)*z)
+_X={}
+def words(t): return re.sub(r"[^a-z0-9 ]","",t.lower().replace("-"," ")).split()
+def heard_ok(x,text):
+    """Transcribe the line and compare it with the script."""
+    if 'w' not in _X:
+        from faster_whisper import WhisperModel
+        _X['w']=WhisperModel(os.path.expanduser('~/.scary/whisper'),device='cpu',compute_type='int8')
+    y=np.interp(np.arange(0,len(x),1.5),np.arange(len(x)),x).astype('float32'); got=' '.join(q.text for q in _X['w'].transcribe(np.pad(y,4000))[0])
+    return difflib.SequenceMatcher(None,''.join(words(text)),''.join(words(got))).ratio(),got.strip()
+def say(k,who,emo,text,tmp):
+    """Expressive speech in the character's permanent voice, checked against the script and cached."""
+    c=V['characters'][who]; z=V['emotion_scale'][who]; g=1+(V['emotions'][emo]['gain']-1)*z; ex=.5+(V['emotions'][emo]['exaggeration']-.5)*z
+    ref=f'{here}/refs/{who}.flac'; h=hashlib.sha1(open(ref,'rb').read()+f'{text}|{ex:.3f}|v1'.encode()).hexdigest()
+    cd=os.path.expanduser('~/.scary/cache'); os.makedirs(cd,exist_ok=True); cf=f'{cd}/{h}.npy'
+    if os.path.exists(cf): x=np.load(cf)
+    else:
+        from expressive import Expressive
+        if 'e' not in _X: _X['e']=Expressive()
+        best=(0,None,'')
+        for e2,pen in ((ex,1.2),(ex*.85,1.25),(.5,1.3),(.4,1.15)):
+            try: x=_X['e'].say((who,sf.read(ref)[0]),text,e2,pen)
+            except RuntimeError: continue
+            q,got=heard_ok(x,text)
+            if q>best[0]: best=(q,x,got)
+            if q>=.9: break
+        q,x,got=best
+        if q<.75: raise RuntimeError(f'line failed the listening check ({q:.2f}): {text!r} heard {got!r}')
+        if q<.9: print(f'CHECK {q:.2f}: {text!r} heard {got!r}',flush=True)
+        nz=np.where(np.abs(x)>.012)[0]; x=x[max(0,nz[0]-700):nz[-1]+2400].astype('float64'); f=min(480,len(x)//4); x[:f]*=np.linspace(0,1,f); x[-f:]*=np.linspace(1,0,f); np.save(cf,x)
+    return room(x/np.sqrt((x[np.abs(x)>.02]**2).mean())*.13*g)
 def room(y):
     """A small, quiet room, so the voice does not sound like it is floating in a vacuum."""
     g=np.random.default_rng(5); n=int(.28*SR); ir=g.normal(size=n)*np.exp(-np.arange(n)/SR*22); ir[:int(.006*SR)]=0

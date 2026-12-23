@@ -87,32 +87,38 @@
   "neutral": {
    "pitch": 0,
    "speed": 1,
-   "gain": 1
+   "gain": 1,
+   "exaggeration": 0.5
   },
   "excited": {
    "pitch": 0.5,
    "speed": 1.08,
-   "gain": 1.1
+   "gain": 1.1,
+   "exaggeration": 0.85
   },
   "nervous": {
    "pitch": 0.3,
    "speed": 1.03,
-   "gain": 0.82
+   "gain": 0.82,
+   "exaggeration": 0.75
   },
   "surprised": {
    "pitch": 0.6,
    "speed": 1.03,
-   "gain": 1.1
+   "gain": 1.1,
+   "exaggeration": 0.85
   },
   "sad": {
    "pitch": -0.4,
    "speed": 0.9,
-   "gain": 0.78
+   "gain": 0.78,
+   "exaggeration": 0.6
   },
   "angry": {
    "pitch": 0.2,
    "speed": 1.05,
-   "gain": 1.2
+   "gain": 1.2,
+   "exaggeration": 0.85
   }
  },
  "emotion_scale": {
