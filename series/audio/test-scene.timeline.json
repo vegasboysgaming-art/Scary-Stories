@@ -5,86 +5,86 @@
   "text": "Last one to the old arcade buys the snacks!",
   "pause": 0.3,
   "start": 3.3,
-  "end": 5.229
+  "end": 5.701
  },
  {
   "who": "girl",
   "emotion": "neutral",
   "text": "Hold on. Why are all the lights on?",
   "pause": 0.5,
-  "start": 5.729,
-  "end": 7.639
+  "start": 6.201,
+  "end": 8.326
  },
  {
   "who": "boy",
   "emotion": "nervous",
   "text": "It's been closed for ten years.",
   "pause": 0.4,
-  "start": 8.039,
-  "end": 9.724
+  "start": 8.726,
+  "end": 10.662
  },
  {
   "who": "funny",
   "emotion": "nervous",
   "text": "Cool. Cool, cool, cool. So, we're leaving, right?",
   "pause": 0.35,
-  "start": 10.074,
-  "end": 12.027
+  "start": 11.011,
+  "end": 13.553
  },
  {
   "who": "mysterious",
   "emotion": "neutral",
   "text": "You're late. It already started the game.",
   "pause": 1.2,
-  "start": 13.227,
-  "end": 15.565
+  "start": 14.753,
+  "end": 17.348
  },
  {
   "who": "boy",
   "emotion": "surprised",
   "text": "Who are you? What game?",
   "pause": 0.3,
-  "start": 15.865,
-  "end": 17.194
+  "start": 17.648,
+  "end": 19.286
  },
  {
   "who": "girl",
   "emotion": "surprised",
   "text": "Look at the screen! Those are our names!",
   "pause": 0.6,
-  "start": 17.794,
-  "end": 19.692
+  "start": 19.886,
+  "end": 22.184
  },
  {
   "who": "villain",
   "emotion": "neutral",
   "text": "Player one. Player two. Player three.",
   "pause": 1.6,
-  "start": 21.292,
-  "end": 23.798
+  "start": 23.784,
+  "end": 26.133
  },
  {
   "who": "villain",
   "emotion": "neutral",
   "text": "Shall we begin?",
   "pause": 0.8,
-  "start": 24.598,
-  "end": 25.816
+  "start": 26.933,
+  "end": 28.28
  },
  {
   "who": "boy",
   "emotion": "angry",
   "text": "Let us out of here!",
   "pause": 0.4,
-  "start": 26.216,
-  "end": 27.26
+  "start": 28.68,
+  "end": 29.972
  },
  {
   "who": "villain",
   "emotion": "neutral",
   "text": "You may leave, whenever you win.",
   "pause": 1.0,
-  "start": 28.26,
-  "end": 30.247
+  "start": 30.972,
+  "end": 33.027
  }
 ]

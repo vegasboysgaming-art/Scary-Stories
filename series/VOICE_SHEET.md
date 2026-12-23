@@ -4,13 +4,13 @@ Permanent cast for the series and the scary stories. The settings live in `voice
 
 | Character | Voice | Pitch shift | Speed | Personality | Speaking style | Emotional range |
 |---|---|---|---|---|---|---|
-| Main Boy (`boy`) | am_eric | +5 semitones | 1.0 | Curious, brave, relatable | Youthful, conversational, expressive | Wide |
-| Girl (`girl`) | af_jessica | +3 semitones | 1.0 | Friendly, smart, caring | Bright, warm, sincere | Wide |
-| Funny Friend (`funny`) | am_puck | +7 semitones | 1.12 | Goofy, energetic, loyal | Quick and bouncy, comic timing | Wide, leans big |
-| Mysterious Kid (`mysterious`) | am_echo | +4 semitones | 0.9 | Guarded, knows too much | Quiet, low, unhurried | Narrow, small shifts |
-| Black Hoodie (`villain`) | am_onyx | +2 semitones | 0.86 | Calm, patient, intriguing | Deep, smooth, never shouts | Narrow, controlled |
-| Narrator (`narrator`) | am_michael | +0 semitones | 0.88 | Calm storyteller | Low, steady, close to the mic | Narrow |
-| Older Sister (`sister`) | bf_emma | +0 semitones | 0.92 | Protective, worried | Clear, British accent, urgent | Medium |
+| Main Boy (`boy`) | af_heart 50% + am_michael 50% | +2 semitones | 1.0 | Curious, brave, relatable | Youthful, conversational, expressive | Wide |
+| Girl (`girl`) | af_heart 100% | +1 semitones | 1.0 | Friendly, smart, caring | Bright, warm, sincere | Wide |
+| Funny Friend (`funny`) | am_puck 65% + af_bella 35% | +2 semitones | 1.08 | Goofy, energetic, loyal | Quick and bouncy, comic timing | Wide, leans big |
+| Mysterious Kid (`mysterious`) | am_michael 55% + af_nicole 45% | +1 semitones | 0.97 | Guarded, knows too much | Quiet, low, unhurried | Narrow, small shifts |
+| Black Hoodie (`villain`) | am_fenrir 50% + am_onyx 50% | -0.5 semitones | 0.92 | Calm, patient, intriguing | Deep, smooth, never shouts | Narrow, controlled |
+| Narrator (`narrator`) | am_michael 100% | +0 semitones | 0.94 | Calm storyteller | Low, steady, close to the mic | Narrow |
+| Older Sister (`sister`) | bf_emma 100% | +0 semitones | 0.98 | Protective, worried | Clear, British accent, urgent | Medium |
 
 Emotions (`neutral, excited, nervous, surprised, sad, angry`) make small changes to pitch, pace and loudness. The voice underneath stays the same.
 

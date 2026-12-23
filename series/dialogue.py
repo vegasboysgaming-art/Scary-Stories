@@ -7,11 +7,17 @@ from PIL import Image,ImageDraw,ImageFont
 SR=24000; here=os.path.dirname(os.path.abspath(__file__)); V=json.load(open(here+'/voices.json'))
 def say(k,who,emo,text,tmp):
     c=V['characters'][who]; e=V['emotions'][emo]; z=V['emotion_scale'][who]
-    x,_=k.create(text,voice=c['voice'],speed=c['speed']*(1+(e['speed']-1)*z),lang='en-us')
+    style=sum(w*k.get_voice_style(n) for n,w in c['voice'].items())  # a fixed blend of voices is the character's identity
+    x,_=k.create(text,voice=style.astype('float32'),speed=c['speed']*(1+(e['speed']-1)*z),lang='en-us')
     nz=np.where(np.abs(x)>.01)[0]; x=x[max(0,nz[0]-500):nz[-1]+2000]
     sf.write(tmp+'/i.wav',x,SR); r=2**((c['pitch']+e['pitch']*z)/12)
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',tmp+'/i.wav','-af',f'rubberband=pitch={r:.6f}:pitchq=quality',tmp+'/o.wav'],check=True)
-    y,_=sf.read(tmp+'/o.wav'); loud=np.sqrt((y[np.abs(y)>.02]**2).mean()); return y/loud*.13*(1+(e['gain']-1)*z)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',tmp+'/i.wav','-af',f'rubberband=pitch={r:.6f}:pitchq=quality:formant=preserved,highpass=f=70,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=6500:t=q:w=1.2:g=-3,acompressor=threshold=-20dB:ratio=2:attack=8:release=120',tmp+'/o.wav'],check=True)
+    y,_=sf.read(tmp+'/o.wav'); loud=np.sqrt((y[np.abs(y)>.02]**2).mean()); return room(y/loud*.13*(1+(e['gain']-1)*z))
+def room(y):
+    """A small, quiet room, so the voice does not sound like it is floating in a vacuum."""
+    g=np.random.default_rng(5); n=int(.28*SR); ir=g.normal(size=n)*np.exp(-np.arange(n)/SR*22); ir[:int(.006*SR)]=0
+    ir=np.convolve(ir,np.ones(5)/5,'same'); ir/=np.sqrt((ir**2).sum()); N=len(y)+n
+    return np.pad(y,(0,n))+np.fft.irfft(np.fft.rfft(y,N)*np.fft.rfft(ir,N),N)*.13
 def music(n,energy,key=0):
     """Original slow ambient piece (written for this project) with a long reverb tail."""
     rng=np.random.default_rng(3); m=np.zeros(n+SR*8); t=np.arange(SR*8)/SR

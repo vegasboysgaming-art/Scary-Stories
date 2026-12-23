@@ -3,8 +3,11 @@
  "characters": {
   "boy": {
    "label": "Main Boy",
-   "voice": "am_eric",
-   "pitch": 5,
+   "voice": {
+    "af_heart": 0.5,
+    "am_michael": 0.5
+   },
+   "pitch": 2,
    "speed": 1.0,
    "personality": "Curious, brave, relatable",
    "style": "Youthful, conversational, expressive",
@@ -12,8 +15,10 @@
   },
   "girl": {
    "label": "Girl",
-   "voice": "af_jessica",
-   "pitch": 3,
+   "voice": {
+    "af_heart": 1
+   },
+   "pitch": 1,
    "speed": 1.0,
    "personality": "Friendly, smart, caring",
    "style": "Bright, warm, sincere",
@@ -21,45 +26,58 @@
   },
   "funny": {
    "label": "Funny Friend",
-   "voice": "am_puck",
-   "pitch": 7,
-   "speed": 1.12,
+   "voice": {
+    "am_puck": 0.65,
+    "af_bella": 0.35
+   },
+   "pitch": 2,
+   "speed": 1.08,
    "personality": "Goofy, energetic, loyal",
    "style": "Quick and bouncy, comic timing",
    "range": "Wide, leans big"
   },
   "mysterious": {
    "label": "Mysterious Kid",
-   "voice": "am_echo",
-   "pitch": 4,
-   "speed": 0.9,
+   "voice": {
+    "am_michael": 0.55,
+    "af_nicole": 0.45
+   },
+   "pitch": 1,
+   "speed": 0.97,
    "personality": "Guarded, knows too much",
    "style": "Quiet, low, unhurried",
    "range": "Narrow, small shifts"
   },
   "villain": {
    "label": "Black Hoodie",
-   "voice": "am_onyx",
-   "pitch": 2,
-   "speed": 0.86,
+   "voice": {
+    "am_fenrir": 0.5,
+    "am_onyx": 0.5
+   },
+   "pitch": -0.5,
+   "speed": 0.92,
    "personality": "Calm, patient, intriguing",
    "style": "Deep, smooth, never shouts",
    "range": "Narrow, controlled"
   },
   "narrator": {
    "label": "Narrator",
-   "voice": "am_michael",
+   "voice": {
+    "am_michael": 1
+   },
    "pitch": 0,
-   "speed": 0.88,
+   "speed": 0.94,
    "personality": "Calm storyteller",
    "style": "Low, steady, close to the mic",
    "range": "Narrow"
   },
   "sister": {
    "label": "Older Sister",
-   "voice": "bf_emma",
+   "voice": {
+    "bf_emma": 1
+   },
    "pitch": 0,
-   "speed": 0.92,
+   "speed": 0.98,
    "personality": "Protective, worried",
    "style": "Clear, British accent, urgent",
    "range": "Medium"
@@ -68,33 +86,33 @@
  "emotions": {
   "neutral": {
    "pitch": 0,
-   "speed": 1.0,
-   "gain": 1.0
+   "speed": 1,
+   "gain": 1
   },
   "excited": {
-   "pitch": 0.8,
-   "speed": 1.1,
+   "pitch": 0.5,
+   "speed": 1.08,
    "gain": 1.1
   },
   "nervous": {
-   "pitch": 0.5,
-   "speed": 1.05,
-   "gain": 0.8
+   "pitch": 0.3,
+   "speed": 1.03,
+   "gain": 0.82
   },
   "surprised": {
-   "pitch": 1.0,
-   "speed": 1.04,
-   "gain": 1.12
+   "pitch": 0.6,
+   "speed": 1.03,
+   "gain": 1.1
   },
   "sad": {
-   "pitch": -0.6,
-   "speed": 0.86,
-   "gain": 0.75
+   "pitch": -0.4,
+   "speed": 0.9,
+   "gain": 0.78
   },
   "angry": {
-   "pitch": 0.3,
-   "speed": 1.07,
-   "gain": 1.25
+   "pitch": 0.2,
+   "speed": 1.05,
+   "gain": 1.2
   }
  },
  "emotion_scale": {

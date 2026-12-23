@@ -5,238 +5,238 @@
   "text": "Hey, I'm the main boy. This is how I sound when I'm just talking.",
   "pause": 0.9,
   "start": 1.9,
-  "end": 5.11
+  "end": 6.02
  },
  {
   "who": "boy",
   "emotion": "excited",
   "text": "No way! We actually found it!",
   "pause": 0.45,
-  "start": 5.56,
-  "end": 7.102
+  "start": 6.47,
+  "end": 8.389
  },
  {
   "who": "boy",
   "emotion": "nervous",
   "text": "Guys? I don't think we're alone in here.",
   "pause": 0.45,
-  "start": 7.552,
-  "end": 9.366
+  "start": 8.839,
+  "end": 11.074
  },
  {
   "who": "boy",
   "emotion": "surprised",
   "text": "Wait. That's my name on the wall!",
   "pause": 0.45,
-  "start": 9.816,
-  "end": 11.519
+  "start": 11.524,
+  "end": 13.582
  },
  {
   "who": "boy",
   "emotion": "sad",
   "text": "I just wanted everything to go back to normal.",
   "pause": 0.45,
-  "start": 11.969,
-  "end": 14.673
+  "start": 14.032,
+  "end": 16.776
  },
  {
   "who": "boy",
   "emotion": "angry",
   "text": "You lied to us! You knew the whole time!",
   "pause": 0.45,
-  "start": 15.123,
-  "end": 16.987
+  "start": 17.226,
+  "end": 19.587
  },
  {
   "who": "girl",
   "emotion": "neutral",
   "text": "Hi! I'm the girl, and this is my normal voice.",
   "pause": 0.9,
-  "start": 17.887,
-  "end": 20.416
+  "start": 20.487,
+  "end": 23.664
  },
  {
   "who": "girl",
   "emotion": "excited",
   "text": "Oh my gosh, this is the best day ever!",
   "pause": 0.45,
-  "start": 20.866,
-  "end": 23.006
+  "start": 24.114,
+  "end": 26.569
  },
  {
   "who": "girl",
   "emotion": "nervous",
   "text": "Okay, stay close. Something feels wrong.",
   "pause": 0.45,
-  "start": 23.456,
-  "end": 25.667
+  "start": 27.019,
+  "end": 29.719
  },
  {
   "who": "girl",
   "emotion": "surprised",
   "text": "What? How did you get in here?",
   "pause": 0.45,
-  "start": 26.117,
-  "end": 27.707
+  "start": 30.169,
+  "end": 31.86
  },
  {
   "who": "girl",
   "emotion": "sad",
   "text": "I really thought she was my friend.",
   "pause": 0.45,
-  "start": 28.157,
-  "end": 30.416
+  "start": 32.31,
+  "end": 34.324
  },
  {
   "who": "girl",
   "emotion": "angry",
   "text": "Stop it! You're going to get somebody hurt!",
   "pause": 0.45,
-  "start": 30.866,
-  "end": 32.898
+  "start": 34.774,
+  "end": 37.055
  },
  {
   "who": "funny",
   "emotion": "neutral",
   "text": "What's up! I'm the funny one. Obviously.",
   "pause": 0.9,
-  "start": 33.798,
-  "end": 35.525
+  "start": 37.955,
+  "end": 40.158
  },
  {
   "who": "funny",
   "emotion": "excited",
   "text": "I call dibs on the giant pizza!",
   "pause": 0.45,
-  "start": 35.975,
-  "end": 37.449
+  "start": 40.608,
+  "end": 42.461
  },
  {
   "who": "funny",
   "emotion": "nervous",
   "text": "Nope. Nope, nope, nope. I'm going home.",
   "pause": 0.45,
-  "start": 37.899,
-  "end": 39.487
+  "start": 42.911,
+  "end": 44.957
  },
  {
   "who": "funny",
   "emotion": "surprised",
   "text": "Did that chicken just talk?",
   "pause": 0.45,
-  "start": 39.937,
-  "end": 41.122
+  "start": 45.407,
+  "end": 46.941
  },
  {
   "who": "funny",
   "emotion": "sad",
   "text": "I dropped my sandwich, and nobody even cares.",
   "pause": 0.45,
-  "start": 41.572,
-  "end": 44.139
+  "start": 47.391,
+  "end": 50.327
  },
  {
   "who": "funny",
   "emotion": "angry",
   "text": "Hey! That was my last cookie!",
   "pause": 0.45,
-  "start": 44.589,
-  "end": 45.775
+  "start": 50.777,
+  "end": 52.347
  },
  {
   "who": "mysterious",
   "emotion": "neutral",
   "text": "You don't need to know my name yet.",
   "pause": 0.9,
-  "start": 46.675,
-  "end": 48.883
+  "start": 53.247,
+  "end": 55.622
  },
  {
   "who": "mysterious",
   "emotion": "excited",
   "text": "It's happening. Just like I said it would.",
   "pause": 0.45,
-  "start": 49.333,
-  "end": 51.716
+  "start": 56.072,
+  "end": 59.055
  },
  {
   "who": "mysterious",
   "emotion": "nervous",
   "text": "Keep your voice down. It listens.",
   "pause": 0.45,
-  "start": 52.166,
-  "end": 54.482
+  "start": 59.505,
+  "end": 61.997
  },
  {
   "who": "mysterious",
   "emotion": "surprised",
   "text": "You can see it too?",
   "pause": 0.45,
-  "start": 54.932,
-  "end": 56.518
+  "start": 62.447,
+  "end": 63.98
  },
  {
   "who": "mysterious",
   "emotion": "sad",
   "text": "I had friends here, once.",
   "pause": 0.45,
-  "start": 56.968,
-  "end": 59.113
+  "start": 64.43,
+  "end": 66.404
  },
  {
   "who": "mysterious",
   "emotion": "angry",
   "text": "I told you not to open that door.",
   "pause": 0.45,
-  "start": 59.563,
-  "end": 61.766
+  "start": 66.854,
+  "end": 69.393
  },
  {
   "who": "villain",
   "emotion": "neutral",
   "text": "Good evening. I've been expecting you.",
   "pause": 0.9,
-  "start": 62.666,
-  "end": 65.017
+  "start": 70.293,
+  "end": 72.659
  },
  {
   "who": "villain",
   "emotion": "excited",
   "text": "At last. The final piece.",
   "pause": 0.45,
-  "start": 65.467,
-  "end": 67.377
+  "start": 73.109,
+  "end": 74.996
  },
  {
   "who": "villain",
   "emotion": "nervous",
   "text": "Careful. Even I don't go down there.",
   "pause": 0.45,
-  "start": 67.827,
-  "end": 69.994
+  "start": 75.446,
+  "end": 77.769
  },
  {
   "who": "villain",
   "emotion": "surprised",
   "text": "Interesting. You're smarter than you look.",
   "pause": 0.45,
-  "start": 70.444,
-  "end": 72.788
+  "start": 78.219,
+  "end": 80.638
  },
  {
   "who": "villain",
   "emotion": "sad",
   "text": "I was just like you, a long time ago.",
   "pause": 0.45,
-  "start": 73.238,
-  "end": 76.25
+  "start": 81.088,
+  "end": 83.903
  },
  {
   "who": "villain",
   "emotion": "angry",
   "text": "You should not have come back here.",
   "pause": 0.45,
-  "start": 76.7,
-  "end": 78.561
+  "start": 84.353,
+  "end": 86.271
  }
 ]
