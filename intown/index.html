@@ -1,0 +1,7 @@
+<!doctype html><style>@font-face{font-family:Montserrat;font-weight:800;src:url(/nm/@fontsource/montserrat/files/montserrat-latin-800-normal.woff2)}</style>
+<script type="importmap">{"imports":{"three":"/nm/three/build/three.module.js","three/addons/":"/nm/three/examples/jsm/"}}</script>
+<canvas id=gl></canvas><canvas id=o></canvas><script type=module>
+import{init}from'./shots.js';await document.fonts.load('800 40px Montserrat');const q=new URLSearchParams(location.search),w=+q.get('w')||1080,h=w*16/9;
+const gl=document.getElementById('gl'),o=document.getElementById('o');gl.width=o.width=w;gl.height=o.height=h;const c=o.getContext('2d');
+try{const a=await init(gl,await(await fetch('/build/timeline.json')).json(),w,h);window.grab=async(t,qy=.93)=>{a.frame(t,c);const b=await new Promise(r=>o.toBlob(r,'image/jpeg',qy));const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};window.info={total:a.total,shots:a.shots}}catch(e){window.err=String(e?.stack||e)}
+</script>

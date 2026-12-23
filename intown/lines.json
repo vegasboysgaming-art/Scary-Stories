@@ -1,0 +1,18 @@
+[
+["hook", "In this town, being rich is actually illegal.", 0.8, 0.3],
+["hook2", "And today, I accidentally became the richest kid in the entire city.", 0.8, 0.45],
+["guy", "Everybody knows you're supposed to follow the rules.", 0.6, 0.25],
+["guy2", "But there's one guy nobody ever talks about.", 0.6, 0.45],
+["find", "I was walking down the street when I found a briefcase sitting next to a trash can.", 0.65, 0.35],
+["open", "And when I opened it, there was literally a million dollars inside!", 0.7, 0.6],
+["best", "I thought I was about to have the best day ever.", 0.75, 0.3],
+["shop", "So I bought a mansion, a Lamborghini, and basically everything I wanted.", 0.8, 0.7],
+["cops", "But then all the police cars in town surrounded my house.", 0.6, 0.4],
+["law", "Apparently, the mayor had just announced that nobody was allowed to have more than one thousand dollars!", 0.7, 0.55],
+["explain", "I tried explaining that I found the money, but then the mayor walked out of his car and said,", 0.7, 0.45],
+["mine", "Wait a minute. That's my briefcase!", 0.9, 0.7],
+["him", "And the guy in the black hoodie? Yeah. That was him!", 0.75, 0.6],
+["budget", "Turns out, the mayor had lost his entire town budget.", 0.65, 0.35],
+["job", "And instead of getting arrested, he offered me a job as the new mayor!", 0.8, 0.7],
+["end", "But honestly, I think I'm gonna need a bigger mansion.", 0.7, 2.0]
+]
