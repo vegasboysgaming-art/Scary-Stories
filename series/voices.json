@@ -81,6 +81,30 @@
    "personality": "Protective, worried",
    "style": "Clear, British accent, urgent",
    "range": "Medium"
+  },
+  "blake": {
+   "label": "Blake",
+   "voice": {
+    "am_puck": 0.45,
+    "am_eric": 0.55
+   },
+   "pitch": 1.5,
+   "speed": 1.0,
+   "personality": "Rich, smug, easily embarrassed",
+   "style": "Drawling and mocking, cracks when rattled",
+   "range": "Wide"
+  },
+  "mom": {
+   "label": "Jayden's Mom",
+   "voice": {
+    "af_sarah": 0.6,
+    "af_kore": 0.4
+   },
+   "pitch": -0.5,
+   "speed": 0.98,
+   "personality": "Warm, encouraging, busy",
+   "style": "Bright and relaxed",
+   "range": "Medium"
   }
  },
  "emotions": {
@@ -128,6 +152,8 @@
   "mysterious": 0.6,
   "villain": 0.5,
   "narrator": 0.6,
-  "sister": 0.9
+  "sister": 0.9,
+  "blake": 1,
+  "mom": 0.8
  }
 }

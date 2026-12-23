@@ -11,6 +11,8 @@ Permanent cast for the series and the scary stories. The settings live in `voice
 | Black Hoodie (`villain`) | am_fenrir 50% + am_onyx 50% | -0.5 semitones | 0.92 | Calm, patient, intriguing | Deep, smooth, never shouts | Narrow, controlled |
 | Narrator (`narrator`) | am_michael 100% | +0 semitones | 0.94 | Calm storyteller | Low, steady, close to the mic | Narrow |
 | Older Sister (`sister`) | bf_emma 100% | +0 semitones | 0.98 | Protective, worried | Clear, British accent, urgent | Medium |
+| Blake (`blake`) | am_eric 55% + am_puck 45% | +1.5 semitones | 1.0 | Rich, smug, easily embarrassed | Drawling and mocking, cracks when rattled | Wide |
+| Jayden's Mom (`mom`) | af_sarah 60% + af_kore 40% | -0.5 semitones | 0.98 | Warm, encouraging, busy | Bright and relaxed | Medium |
 
 Emotions (`neutral, excited, nervous, surprised, sad, angry`) make small changes to pitch, pace and loudness. The voice underneath stays the same.
 
