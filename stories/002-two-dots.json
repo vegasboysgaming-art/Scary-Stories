@@ -1,14 +1,176 @@
-{"title":"There Are Two of You on the Map","voice":"bf_emma","speed":0.88,"mood":"violet",
-"description":"We share our locations so nobody has to worry.\n\nAn original short horror story. Fiction, with AI-generated narration.\n\n#scarystories #horror #shorts",
-"tags":["scary stories","horror","creepypasta","shorts"],
-"scenes":[
-{"art":"road","lines":["My sister and I share our locations.","Just two dots on a map, so nobody has to worry."]},
-{"art":"bedroom","lines":["Last night, at two in the morning, she sent me a message."]},
-{"art":"phone","sender":"Sister","messages":["Who is there with you?",">Nobody. Why?","There are two of you on the map."],"zoom":[1.0,1.08],"lines":["Who is there with you?","Nobody, I wrote. Why?","There are two of you on the map."]},
-{"art":"hallway","mood":"blood","lines":["A glitch, I thought. Then she wrote again.","One of you is in the bedroom. The other one is in the hall."]},
-{"art":"stairs","zoom":[1.0,1.3],"focus":[0.5,0.38],"lines":["I looked. Nothing. Just the dark.","It's on the stairs now, she wrote."]},
-{"art":"kitchen","mood":"frozen","lines":["Now the kitchen."]},
-{"art":"basement","mood":"sickly","zoom":[1.0,1.4],"focus":[0.25,0.52],"lines":["Now the basement. Now... it's stopped.","Stopped where? I asked.","Right underneath you."]},
-{"art":"bedroom","under":true,"zoom":[1.2,2.4],"focus":[0.52,0.82],"sting":true,"lines":["I pulled my feet up onto the bed.","I did not breathe."]},
-{"art":"phone","sender":"Sister","messages":["Please answer me.","Which one of you have I been talking to?"],"zoom":[1.0,1.15],"sting":true,"lines":["Then, one last message.","Which one of you have I been talking to?"]}
-]}
+{
+ "title": "There Are Two of You on the Map",
+ "mood": "violet",
+ "description": "We share our locations so nobody has to worry.\n\nAn original short horror story. Fiction, with AI-generated narration.\n\n#scarystories #horror #shorts",
+ "tags": [
+  "scary stories",
+  "horror",
+  "creepypasta",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "road",
+   "lines": [
+    "My sister and I share our locations.",
+    "Just two dots on a map, so nobody has to worry."
+   ]
+  },
+  {
+   "art": "bedroom",
+   "lines": [
+    "Last night, at two in the morning, she sent me a message."
+   ]
+  },
+  {
+   "art": "phone",
+   "sender": "Sister",
+   "messages": [
+    "Who is there with you?",
+    ">Nobody. Why?",
+    "There are two of you on the map."
+   ],
+   "zoom": [
+    1.0,
+    1.08
+   ],
+   "lines": [
+    {
+     "text": "Who is there with you?",
+     "who": "sister",
+     "emotion": "nervous"
+    },
+    {
+     "text": "Nobody, I wrote. Why?"
+    },
+    {
+     "text": "There are two of you on the map.",
+     "who": "sister",
+     "emotion": "nervous",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "art": "hallway",
+   "mood": "blood",
+   "lines": [
+    {
+     "text": "A glitch, I thought. Then she wrote again."
+    },
+    {
+     "text": "One of you is in the bedroom. The other one is in the hall.",
+     "who": "sister",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "stairs",
+   "zoom": [
+    1.0,
+    1.3
+   ],
+   "focus": [
+    0.5,
+    0.38
+   ],
+   "lines": [
+    {
+     "text": "I looked. Nothing. Just the dark.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "It's on the stairs now.",
+     "who": "sister",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "kitchen",
+   "mood": "frozen",
+   "lines": [
+    {
+     "text": "Now the kitchen.",
+     "who": "sister",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "basement",
+   "mood": "sickly",
+   "zoom": [
+    1.0,
+    1.4
+   ],
+   "focus": [
+    0.25,
+    0.52
+   ],
+   "lines": [
+    {
+     "text": "Now the basement. Now... it's stopped.",
+     "who": "sister",
+     "emotion": "nervous"
+    },
+    {
+     "text": "Stopped where?",
+     "emotion": "nervous"
+    },
+    {
+     "text": "Right underneath you.",
+     "who": "sister",
+     "emotion": "nervous",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "art": "bedroom",
+   "under": true,
+   "zoom": [
+    1.2,
+    2.4
+   ],
+   "focus": [
+    0.52,
+    0.82
+   ],
+   "sting": true,
+   "lines": [
+    "I pulled my feet up onto the bed.",
+    "I did not breathe."
+   ],
+   "emotion": "nervous"
+  },
+  {
+   "art": "phone",
+   "sender": "Sister",
+   "messages": [
+    "Please answer me.",
+    "Which one of you have I been talking to?"
+   ],
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "sting": true,
+   "lines": [
+    {
+     "text": "Then, one last message.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "Which one of you have I been talking to?",
+     "who": "sister",
+     "emotion": "sad",
+     "pause": 0.6
+    }
+   ]
+  }
+ ],
+ "teller": "girl",
+ "music_key": -7
+}

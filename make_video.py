@@ -7,18 +7,24 @@ F="/usr/share/fonts/truetype/"
 rng=np.random.default_rng(7)
 
 from scenes import ART, MOODS, tint
+import sys; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'series'))
+from dialogue import say, music
 
 def main():
     a=argparse.ArgumentParser(); a.add_argument('story'); a.add_argument('out'); a.add_argument('--models',required=True); a=a.parse_args()
     st=json.load(open(a.story)); from kokoro_onnx import Kokoro
     k=Kokoro(a.models+'/model.onnx',a.models+'/voices.bin')
     audio=[np.zeros(int(.5*SR))]; pos=.5; caps=[]; spans=[]; stings=[]
+    vt=tempfile.mkdtemp(); talk=[]
     for s in st['scenes']:
         t0=0 if not spans else pos
         if s.get('sting'): stings.append(pos)
         for ln in s['lines']:
-            x,sr=k.create(ln,voice=st['voice'],speed=st['speed'],lang='en-us'); assert sr==SR
-            nz=np.where(np.abs(x)>.01)[0]; x=x[max(0,nz[0]-600):nz[-1]+2400]; dur=len(x)/SR
+            # a line is plain text (the story's teller) or {"who","emotion","text","pause"}
+            if isinstance(ln,str): ln={'text':ln}
+            x=say(k,ln.get('who',st.get('teller','narrator')),ln.get('emotion',s.get('emotion','neutral')),ln['text'],vt)
+            if ln.get('pause'): audio.append(np.zeros(int(ln['pause']*SR))); pos+=ln['pause']
+            ln=ln['text']; dur=len(x)/SR; talk.append((pos,pos+dur))
             ws=ln.split(); ch=[]; cur=[]
             for w in ws:
                 cur.append(w)
@@ -37,6 +43,10 @@ def main():
     for q in stings:
         m=(t>=q)&(t<q+3); u=t[m]-q
         bed[m]+=sum(np.sin(2*np.pi*f*u) for f in(466,493,523,87))*np.exp(-1.6*u)*np.minimum(1,u*30)*.05
+    duck=np.zeros(n)
+    for a0,b0 in talk: duck[max(0,int((a0-.2)*SR)):int((b0+.25)*SR)]=1
+    w=np.hanning(SR//2); duck=np.convolve(duck,w/w.sum(),'same')
+    bed=bed+music(n,.24,st.get('music_key',-5))*(1-.7*duck)
     mix=v*.85+bed*np.minimum(1,(total-t)/2); mix*=.92/np.abs(mix).max()
     tmp=tempfile.mkdtemp(); sf.write(tmp+'/a.wav',mix,SR)
     yy,xx=np.mgrid[0:H,0:W]; vig=(1-.55*np.clip(((xx/W-.5)**2+(yy/H-.5)**2)*2,0,1)).astype('f4')[...,None]

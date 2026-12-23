@@ -1,0 +1,90 @@
+[
+ {
+  "who": "funny",
+  "emotion": "excited",
+  "text": "Last one to the old arcade buys the snacks!",
+  "pause": 0.3,
+  "start": 3.3,
+  "end": 5.229
+ },
+ {
+  "who": "girl",
+  "emotion": "neutral",
+  "text": "Hold on. Why are all the lights on?",
+  "pause": 0.5,
+  "start": 5.729,
+  "end": 7.639
+ },
+ {
+  "who": "boy",
+  "emotion": "nervous",
+  "text": "It's been closed for ten years.",
+  "pause": 0.4,
+  "start": 8.039,
+  "end": 9.724
+ },
+ {
+  "who": "funny",
+  "emotion": "nervous",
+  "text": "Cool. Cool, cool, cool. So, we're leaving, right?",
+  "pause": 0.35,
+  "start": 10.074,
+  "end": 12.027
+ },
+ {
+  "who": "mysterious",
+  "emotion": "neutral",
+  "text": "You're late. It already started the game.",
+  "pause": 1.2,
+  "start": 13.227,
+  "end": 15.565
+ },
+ {
+  "who": "boy",
+  "emotion": "surprised",
+  "text": "Who are you? What game?",
+  "pause": 0.3,
+  "start": 15.865,
+  "end": 17.194
+ },
+ {
+  "who": "girl",
+  "emotion": "surprised",
+  "text": "Look at the screen! Those are our names!",
+  "pause": 0.6,
+  "start": 17.794,
+  "end": 19.692
+ },
+ {
+  "who": "villain",
+  "emotion": "neutral",
+  "text": "Player one. Player two. Player three.",
+  "pause": 1.6,
+  "start": 21.292,
+  "end": 23.798
+ },
+ {
+  "who": "villain",
+  "emotion": "neutral",
+  "text": "Shall we begin?",
+  "pause": 0.8,
+  "start": 24.598,
+  "end": 25.816
+ },
+ {
+  "who": "boy",
+  "emotion": "angry",
+  "text": "Let us out of here!",
+  "pause": 0.4,
+  "start": 26.216,
+  "end": 27.26
+ },
+ {
+  "who": "villain",
+  "emotion": "neutral",
+  "text": "You may leave, whenever you win.",
+  "pause": 1.0,
+  "start": 28.26,
+  "end": 30.247
+ }
+]

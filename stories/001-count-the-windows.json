@@ -1,14 +1,191 @@
-{"title":"Count the Windows Before You Go In","voice":"am_michael","speed":0.88,
-"description":"The last owner left one rule taped inside the front door.\n\nAn original short horror story. Fiction, with AI-generated narration.\n\n#scarystories #horror #shorts",
-"tags":["scary stories","horror","creepypasta","shorts"],
-"scenes":[
-{"art":"note","text":"COUNT THE WINDOWS|BEFORE YOU GO IN","lines":["When I bought the house, the old owner left one note, taped inside the front door.","Count the windows before you go in."]},
-{"art":"house","windows":11,"lines":["I laughed. Then I counted them. Eleven.","For three weeks, I counted every night when I came home. Eleven. Every single time."]},
-{"art":"house","windows":12,"rain":true,"zoom":[1.0,1.12],"lines":["Last Tuesday, I got home late. Rain. No moon.","I stood in the driveway, and I counted.","Twelve."]},
-{"art":"house","windows":12,"rain":true,"zoom":[1.5,1.9],"focus":[0.5,0.44],"lines":["The new one was upstairs, in the middle, where there is only wall. The light was on."]},
-{"art":"house","windows":12,"rain":true,"figure":true,"zoom":[2.3,3.4],"focus":[0.5,0.44],"sting":true,"lines":["Somebody was standing in it.","They were pointing down at the driveway, one finger at a time.","They were counting, too."]},
-{"art":"house","windows":11,"day":true,"lines":["In the morning I came back with my brother. Eleven windows. Nothing upstairs but wallpaper.","He laughed at me, and went in first. I stayed outside, leaning on my car."]},
-{"art":"house","windows":11,"day":true,"zoom":[1.4,1.7],"focus":[0.5,0.44],"lines":["He shouted down from upstairs. Hey! How many people did you bring?","Just you, I said."]},
-{"art":"car","zoom":[1.0,1.25],"lines":["Then who is that, sitting in your car?"]},
-{"art":"car","figure":true,"zoom":[1.4,2.3],"focus":[0.5,0.5],"sting":true,"lines":["Behind me, the window rolled down."]}
-]}
+{
+ "title": "Count the Windows Before You Go In",
+ "description": "The last owner left one rule taped inside the front door.\n\nAn original short horror story. Fiction, with AI-generated narration.\n\n#scarystories #horror #shorts",
+ "tags": [
+  "scary stories",
+  "horror",
+  "creepypasta",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "note",
+   "text": "COUNT THE WINDOWS|BEFORE YOU GO IN",
+   "lines": [
+    {
+     "text": "The day we moved in, we found a note, taped inside the front door."
+    },
+    {
+     "text": "Count the windows before you go in.",
+     "who": "villain"
+    }
+   ]
+  },
+  {
+   "art": "house",
+   "windows": 11,
+   "lines": [
+    {
+     "text": "I laughed. Then I counted them. Eleven."
+    },
+    {
+     "text": "For three weeks, I counted every night. Eleven. Every single time."
+    }
+   ]
+  },
+  {
+   "art": "house",
+   "windows": 12,
+   "rain": true,
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "lines": [
+    {
+     "text": "Last Tuesday, I walked home late. Rain. No moon.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "I stood in the driveway, and I counted.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "Twelve.",
+     "emotion": "nervous",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "art": "house",
+   "windows": 12,
+   "rain": true,
+   "zoom": [
+    1.5,
+    1.9
+   ],
+   "focus": [
+    0.5,
+    0.44
+   ],
+   "lines": [
+    {
+     "text": "The new one was upstairs, in the middle, where there is only wall. The light was on.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "house",
+   "windows": 12,
+   "rain": true,
+   "figure": true,
+   "zoom": [
+    2.3,
+    3.4
+   ],
+   "focus": [
+    0.5,
+    0.44
+   ],
+   "sting": true,
+   "lines": [
+    {
+     "text": "Somebody was standing in it.",
+     "emotion": "surprised"
+    },
+    {
+     "text": "They were pointing down at the driveway, one finger at a time.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "They were counting, too.",
+     "emotion": "nervous",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "art": "house",
+   "windows": 11,
+   "day": true,
+   "lines": [
+    {
+     "text": "In the morning, I showed my brother. Eleven windows. Nothing upstairs but wallpaper."
+    },
+    {
+     "text": "Bro, you counted wrong! I'm going in.",
+     "who": "funny",
+     "emotion": "excited"
+    },
+    {
+     "text": "I stayed outside, leaning on Mom's car."
+    }
+   ]
+  },
+  {
+   "art": "house",
+   "windows": 11,
+   "day": true,
+   "zoom": [
+    1.4,
+    1.7
+   ],
+   "focus": [
+    0.5,
+    0.44
+   ],
+   "lines": [
+    {
+     "text": "Hey! Who's that with you?",
+     "who": "funny"
+    },
+    {
+     "text": "Nobody. It's just me.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "car",
+   "zoom": [
+    1.0,
+    1.25
+   ],
+   "lines": [
+    {
+     "text": "Then who's sitting in Mom's car?",
+     "who": "funny",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "car",
+   "figure": true,
+   "zoom": [
+    1.4,
+    2.3
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "sting": true,
+   "lines": [
+    {
+     "text": "Behind me, the window rolled down.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "Twelve.",
+     "who": "villain",
+     "pause": 0.9
+    }
+   ]
+  }
+ ],
+ "teller": "boy",
+ "music_key": -5
+}

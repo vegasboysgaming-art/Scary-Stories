@@ -8,11 +8,11 @@ Do steps 2-7 for each episode. The two stories on one day must be completely dif
 2. **Write** `stories/NNN-slug.json` (next number). Read the existing stories first.
    - Original fiction, about 110-190 spoken words, 45-90 seconds. First line hooks; last line twists.
    - Do not retell known creepypasta or films. No real people, brands or real crimes. No gore, sexual content, self-harm, or harm to children.
-   - Must differ from the last 14 episodes in premise, twist, opening, main locations, mood and voice.
+   - Must differ from the last 14 episodes in premise, twist, opening, main locations, mood and teller.
    - Use at least 4 different scenes. Pictures must match the words (windows, messages, weather).
    - Scenes: see `ART` in `scenes.py`. `figure: true` shows the scare. Extras: `rain`, `snow`, `sting`, `zoom`, `focus`, `mood`, and per-scene options.
    - If the ideas need a new place, add a scene function. Do that at least once a week.
-   - Voices: am_michael, am_adam, am_fenrir, bm_george, bm_lewis, af_heart, af_bella, af_nicole, bf_emma, bf_isabella.
+   - Voices: use only the permanent cast in `series/VOICE_SHEET.md`; never edit or swap a cast voice. Set `teller` to the character telling the story, and give other characters their own lines: `{"who","emotion","text","pause"}`. Use emotions that fit the moment. Aim for 2-4 speaking characters. Set `music_key` (-9 to 0) differently from the last episode.
    - Description must include "Fiction, with AI-generated narration."
 3. **Render:** `./setup.sh && ./make.sh NNN-slug`.
 4. **Check** a contact sheet of frames: right art, readable captions, no glitches. Confirm 1080x1920, sound present, under 3 minutes. Fix problems before posting.

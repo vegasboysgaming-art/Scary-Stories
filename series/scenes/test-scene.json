@@ -1,0 +1,73 @@
+{
+ "title": "Test Scene: The Old Arcade",
+ "intro": 3,
+ "outro": 4,
+ "lines": [
+  {
+   "who": "funny",
+   "emotion": "excited",
+   "text": "Last one to the old arcade buys the snacks!",
+   "pause": 0.3
+  },
+  {
+   "who": "girl",
+   "emotion": "neutral",
+   "text": "Hold on. Why are all the lights on?",
+   "pause": 0.5
+  },
+  {
+   "who": "boy",
+   "emotion": "nervous",
+   "text": "It's been closed for ten years.",
+   "pause": 0.4
+  },
+  {
+   "who": "funny",
+   "emotion": "nervous",
+   "text": "Cool. Cool, cool, cool. So, we're leaving, right?",
+   "pause": 0.35
+  },
+  {
+   "who": "mysterious",
+   "emotion": "neutral",
+   "text": "You're late. It already started the game.",
+   "pause": 1.2
+  },
+  {
+   "who": "boy",
+   "emotion": "surprised",
+   "text": "Who are you? What game?",
+   "pause": 0.3
+  },
+  {
+   "who": "girl",
+   "emotion": "surprised",
+   "text": "Look at the screen! Those are our names!",
+   "pause": 0.6
+  },
+  {
+   "who": "villain",
+   "emotion": "neutral",
+   "text": "Player one. Player two. Player three.",
+   "pause": 1.6
+  },
+  {
+   "who": "villain",
+   "emotion": "neutral",
+   "text": "Shall we begin?",
+   "pause": 0.8
+  },
+  {
+   "who": "boy",
+   "emotion": "angry",
+   "text": "Let us out of here!",
+   "pause": 0.4
+  },
+  {
+   "who": "villain",
+   "emotion": "neutral",
+   "text": "You may leave, whenever you win.",
+   "pause": 1.0
+  }
+ ]
+}

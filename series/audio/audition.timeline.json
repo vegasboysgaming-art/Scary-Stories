@@ -1,0 +1,242 @@
+[
+ {
+  "who": "boy",
+  "emotion": "neutral",
+  "text": "Hey, I'm the main boy. This is how I sound when I'm just talking.",
+  "pause": 0.9,
+  "start": 1.9,
+  "end": 5.11
+ },
+ {
+  "who": "boy",
+  "emotion": "excited",
+  "text": "No way! We actually found it!",
+  "pause": 0.45,
+  "start": 5.56,
+  "end": 7.102
+ },
+ {
+  "who": "boy",
+  "emotion": "nervous",
+  "text": "Guys? I don't think we're alone in here.",
+  "pause": 0.45,
+  "start": 7.552,
+  "end": 9.366
+ },
+ {
+  "who": "boy",
+  "emotion": "surprised",
+  "text": "Wait. That's my name on the wall!",
+  "pause": 0.45,
+  "start": 9.816,
+  "end": 11.519
+ },
+ {
+  "who": "boy",
+  "emotion": "sad",
+  "text": "I just wanted everything to go back to normal.",
+  "pause": 0.45,
+  "start": 11.969,
+  "end": 14.673
+ },
+ {
+  "who": "boy",
+  "emotion": "angry",
+  "text": "You lied to us! You knew the whole time!",
+  "pause": 0.45,
+  "start": 15.123,
+  "end": 16.987
+ },
+ {
+  "who": "girl",
+  "emotion": "neutral",
+  "text": "Hi! I'm the girl, and this is my normal voice.",
+  "pause": 0.9,
+  "start": 17.887,
+  "end": 20.416
+ },
+ {
+  "who": "girl",
+  "emotion": "excited",
+  "text": "Oh my gosh, this is the best day ever!",
+  "pause": 0.45,
+  "start": 20.866,
+  "end": 23.006
+ },
+ {
+  "who": "girl",
+  "emotion": "nervous",
+  "text": "Okay, stay close. Something feels wrong.",
+  "pause": 0.45,
+  "start": 23.456,
+  "end": 25.667
+ },
+ {
+  "who": "girl",
+  "emotion": "surprised",
+  "text": "What? How did you get in here?",
+  "pause": 0.45,
+  "start": 26.117,
+  "end": 27.707
+ },
+ {
+  "who": "girl",
+  "emotion": "sad",
+  "text": "I really thought she was my friend.",
+  "pause": 0.45,
+  "start": 28.157,
+  "end": 30.416
+ },
+ {
+  "who": "girl",
+  "emotion": "angry",
+  "text": "Stop it! You're going to get somebody hurt!",
+  "pause": 0.45,
+  "start": 30.866,
+  "end": 32.898
+ },
+ {
+  "who": "funny",
+  "emotion": "neutral",
+  "text": "What's up! I'm the funny one. Obviously.",
+  "pause": 0.9,
+  "start": 33.798,
+  "end": 35.525
+ },
+ {
+  "who": "funny",
+  "emotion": "excited",
+  "text": "I call dibs on the giant pizza!",
+  "pause": 0.45,
+  "start": 35.975,
+  "end": 37.449
+ },
+ {
+  "who": "funny",
+  "emotion": "nervous",
+  "text": "Nope. Nope, nope, nope. I'm going home.",
+  "pause": 0.45,
+  "start": 37.899,
+  "end": 39.487
+ },
+ {
+  "who": "funny",
+  "emotion": "surprised",
+  "text": "Did that chicken just talk?",
+  "pause": 0.45,
+  "start": 39.937,
+  "end": 41.122
+ },
+ {
+  "who": "funny",
+  "emotion": "sad",
+  "text": "I dropped my sandwich, and nobody even cares.",
+  "pause": 0.45,
+  "start": 41.572,
+  "end": 44.139
+ },
+ {
+  "who": "funny",
+  "emotion": "angry",
+  "text": "Hey! That was my last cookie!",
+  "pause": 0.45,
+  "start": 44.589,
+  "end": 45.775
+ },
+ {
+  "who": "mysterious",
+  "emotion": "neutral",
+  "text": "You don't need to know my name yet.",
+  "pause": 0.9,
+  "start": 46.675,
+  "end": 48.883
+ },
+ {
+  "who": "mysterious",
+  "emotion": "excited",
+  "text": "It's happening. Just like I said it would.",
+  "pause": 0.45,
+  "start": 49.333,
+  "end": 51.716
+ },
+ {
+  "who": "mysterious",
+  "emotion": "nervous",
+  "text": "Keep your voice down. It listens.",
+  "pause": 0.45,
+  "start": 52.166,
+  "end": 54.482
+ },
+ {
+  "who": "mysterious",
+  "emotion": "surprised",
+  "text": "You can see it too?",
+  "pause": 0.45,
+  "start": 54.932,
+  "end": 56.518
+ },
+ {
+  "who": "mysterious",
+  "emotion": "sad",
+  "text": "I had friends here, once.",
+  "pause": 0.45,
+  "start": 56.968,
+  "end": 59.113
+ },
+ {
+  "who": "mysterious",
+  "emotion": "angry",
+  "text": "I told you not to open that door.",
+  "pause": 0.45,
+  "start": 59.563,
+  "end": 61.766
+ },
+ {
+  "who": "villain",
+  "emotion": "neutral",
+  "text": "Good evening. I've been expecting you.",
+  "pause": 0.9,
+  "start": 62.666,
+  "end": 65.017
+ },
+ {
+  "who": "villain",
+  "emotion": "excited",
+  "text": "At last. The final piece.",
+  "pause": 0.45,
+  "start": 65.467,
+  "end": 67.377
+ },
+ {
+  "who": "villain",
+  "emotion": "nervous",
+  "text": "Careful. Even I don't go down there.",
+  "pause": 0.45,
+  "start": 67.827,
+  "end": 69.994
+ },
+ {
+  "who": "villain",
+  "emotion": "surprised",
+  "text": "Interesting. You're smarter than you look.",
+  "pause": 0.45,
+  "start": 70.444,
+  "end": 72.788
+ },
+ {
+  "who": "villain",
+  "emotion": "sad",
+  "text": "I was just like you, a long time ago.",
+  "pause": 0.45,
+  "start": 73.238,
+  "end": 76.25
+ },
+ {
+  "who": "villain",
+  "emotion": "angry",
+  "text": "You should not have come back here.",
+  "pause": 0.45,
+  "start": 76.7,
+  "end": 78.561
+ }
+]

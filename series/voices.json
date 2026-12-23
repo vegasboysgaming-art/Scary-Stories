@@ -1,0 +1,109 @@
+{
+ "locked": true,
+ "characters": {
+  "boy": {
+   "label": "Main Boy",
+   "voice": "am_eric",
+   "pitch": 5,
+   "speed": 1.0,
+   "personality": "Curious, brave, relatable",
+   "style": "Youthful, conversational, expressive",
+   "range": "Wide"
+  },
+  "girl": {
+   "label": "Girl",
+   "voice": "af_jessica",
+   "pitch": 3,
+   "speed": 1.0,
+   "personality": "Friendly, smart, caring",
+   "style": "Bright, warm, sincere",
+   "range": "Wide"
+  },
+  "funny": {
+   "label": "Funny Friend",
+   "voice": "am_puck",
+   "pitch": 7,
+   "speed": 1.12,
+   "personality": "Goofy, energetic, loyal",
+   "style": "Quick and bouncy, comic timing",
+   "range": "Wide, leans big"
+  },
+  "mysterious": {
+   "label": "Mysterious Kid",
+   "voice": "am_echo",
+   "pitch": 4,
+   "speed": 0.9,
+   "personality": "Guarded, knows too much",
+   "style": "Quiet, low, unhurried",
+   "range": "Narrow, small shifts"
+  },
+  "villain": {
+   "label": "Black Hoodie",
+   "voice": "am_onyx",
+   "pitch": 2,
+   "speed": 0.86,
+   "personality": "Calm, patient, intriguing",
+   "style": "Deep, smooth, never shouts",
+   "range": "Narrow, controlled"
+  },
+  "narrator": {
+   "label": "Narrator",
+   "voice": "am_michael",
+   "pitch": 0,
+   "speed": 0.88,
+   "personality": "Calm storyteller",
+   "style": "Low, steady, close to the mic",
+   "range": "Narrow"
+  },
+  "sister": {
+   "label": "Older Sister",
+   "voice": "bf_emma",
+   "pitch": 0,
+   "speed": 0.92,
+   "personality": "Protective, worried",
+   "style": "Clear, British accent, urgent",
+   "range": "Medium"
+  }
+ },
+ "emotions": {
+  "neutral": {
+   "pitch": 0,
+   "speed": 1.0,
+   "gain": 1.0
+  },
+  "excited": {
+   "pitch": 0.8,
+   "speed": 1.1,
+   "gain": 1.1
+  },
+  "nervous": {
+   "pitch": 0.5,
+   "speed": 1.05,
+   "gain": 0.8
+  },
+  "surprised": {
+   "pitch": 1.0,
+   "speed": 1.04,
+   "gain": 1.12
+  },
+  "sad": {
+   "pitch": -0.6,
+   "speed": 0.86,
+   "gain": 0.75
+  },
+  "angry": {
+   "pitch": 0.3,
+   "speed": 1.07,
+   "gain": 1.25
+  }
+ },
+ "emotion_scale": {
+  "boy": 1,
+  "girl": 1,
+  "funny": 1.2,
+  "mysterious": 0.6,
+  "villain": 0.5,
+  "narrator": 0.6,
+  "sister": 0.9
+ }
+}
