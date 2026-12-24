@@ -1,0 +1,157 @@
+{
+ "title": "In This Town, You Have to Wave at the Bus",
+ "style": "town",
+ "teller": "kid",
+ "music_key": -2,
+ "description": "In this town, you have to wave at the six o'clock bus.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "bus",
+   "view": "come",
+   "sky": "sunset",
+   "lines": [
+    {
+     "text": "In this town, you have to wave at the six o'clock bus. Everybody does it.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "bus",
+   "view": "away",
+   "sky": "sunset",
+   "seed": 2,
+   "lines": [
+    {
+     "text": "People stop eating dinner. They go outside, and they wave until it's gone.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "bus",
+   "view": "side",
+   "sky": "sunset",
+   "lines": [
+    {
+     "text": "Nobody ever gets on. Nobody ever gets off.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "Dad says it's just good manners.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "bus",
+   "view": "wave",
+   "who": "dad",
+   "sky": "sunset",
+   "lines": [
+    {
+     "text": "But I noticed something. Dad waves really fast. And he doesn't smile.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "bus",
+   "view": "stop",
+   "sky": "sunset",
+   "seed": 3,
+   "lines": [
+    {
+     "text": "So yesterday, I kept my hands in my pockets.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "And the bus stopped. It never stops.",
+     "emotion": "surprised",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "art": "bus",
+   "view": "door",
+   "sky": "sunset",
+   "seed": 3,
+   "lines": [
+    {
+     "text": "The door opened, and the driver looked at me for a long time.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "He said, is this a stop?",
+     "emotion": "neutral",
+     "pause": 0.3
+    },
+    {
+     "text": "I said, I think so.",
+     "emotion": "neutral",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "art": "bus",
+   "view": "curb",
+   "sky": "sunset",
+   "seed": 3,
+   "lines": [
+    {
+     "text": "He got off, and sat down on the curb. He said he's been driving since before my dad was born.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "Everybody kept waving, so he kept going.",
+     "emotion": "sad",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "art": "neighbor",
+   "sky": "day",
+   "lines": [
+    {
+     "text": "He lives next door now.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "bus",
+   "view": "empty",
+   "sky": "sunset",
+   "lines": [
+    {
+     "text": "Today, at six o'clock, the bus came anyway.",
+     "emotion": "nervous",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "art": "bus",
+   "view": "wave",
+   "who": "driver",
+   "sky": "sunset",
+   "lines": [
+    {
+     "text": "And he waved faster than anybody.",
+     "emotion": "neutral",
+     "pause": 0.4
+    }
+   ]
+  }
+ ]
+}
