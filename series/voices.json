@@ -81,6 +81,17 @@
    "personality": "Protective, worried",
    "style": "Clear, British accent, urgent",
    "range": "Medium"
+  },
+  "kid": {
+   "label": "Little Kid (In This Town)",
+   "voice": {
+    "af_heart": 1.0
+   },
+   "pitch": 4.5,
+   "speed": 0.98,
+   "personality": "Curious, honest, notices everything",
+   "style": "Little-kid voice, tells you secrets",
+   "range": "Wide"
   }
  },
  "emotions": {
@@ -128,6 +139,7 @@
   "mysterious": 0.6,
   "villain": 0.5,
   "narrator": 0.6,
-  "sister": 0.9
+  "sister": 0.9,
+  "kid": 1
  }
 }

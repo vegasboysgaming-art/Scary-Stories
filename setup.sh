@@ -13,4 +13,5 @@ hf(){ [ -s "$3" ] || { curl -sSL --fail --retry 3 -o "$3.part" "https://huggingf
 C=onnx-community/chatterbox-ONNX; hf $C tokenizer.json "$D/chatterbox/tokenizer.json"
 for m in conditional_decoder embed_tokens language_model_q4 speech_encoder; do for x in onnx onnx_data; do hf $C onnx/$m.$x "$D/chatterbox/$m.$x"; done; done
 for f in config.json model.bin tokenizer.json vocabulary.txt; do hf Systran/faster-whisper-base.en $f "$D/whisper/$f"; done
+mkdir -p "$D/node"; [ -d "$D/node/node_modules/three" ] || (cd "$D/node" && npm init -y >/dev/null && npm i --silent three@0.170.0)
 echo "ready: $D"

@@ -1,4 +1,6 @@
-# Scary Stories
+# Short stories
+
+Current series: **In This Town** (`make_town.py`, 3D block characters in `blocks/`). The earlier scary stories use `make_video.py`.
 
 Original short horror stories turned into vertical narrated videos.
 

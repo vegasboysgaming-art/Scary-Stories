@@ -1,0 +1,128 @@
+{
+ "title": "In This Town, Nobody Is Allowed to Look Up",
+ "style": "town",
+ "teller": "kid",
+ "music_key": -3,
+ "description": "In this town, nobody is allowed to look up.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "street",
+   "down": true,
+   "seed": 2,
+   "lines": [
+    {
+     "text": "In this town, nobody is allowed to look up. Not ever.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "classroom",
+   "text": "RULE NUMBER ONE|NEVER LOOK UP",
+   "lines": [
+    {
+     "text": "It's the very first thing you learn at school. My teacher says the sky is shy.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "But I don't think skies get shy.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "puddle",
+   "lines": [
+    {
+     "text": "So yesterday, after it rained, I found a really big puddle. And I looked down, to see up.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "puddle",
+   "face": true,
+   "zoom": [
+    1.0,
+    1.35
+   ],
+   "focus": [
+    0.5,
+    0.43
+   ],
+   "lines": [
+    {
+     "text": "There was a face up there. It was bigger than the whole town!",
+     "emotion": "surprised",
+     "pause": 0.3
+    },
+    {
+     "text": "It wasn't mean. It just looked really busy.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "newhouse",
+   "sky": "pink",
+   "seed": 2,
+   "lines": [
+    {
+     "text": "Then a giant hand came down, and put a brand new house on my street.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "And everybody said, oh, that house was always there.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "puddle",
+   "face": true,
+   "wave": true,
+   "zoom": [
+    1.0,
+    1.25
+   ],
+   "focus": [
+    0.5,
+    0.43
+   ],
+   "lines": [
+    {
+     "text": "I looked in the puddle again. It was looking right at me. And it waved.",
+     "emotion": "nervous",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "art": "window",
+   "sky": "day",
+   "note": "You saw me.|Want to help?",
+   "zoom": [
+    1.0,
+    1.35
+   ],
+   "focus": [
+    0.5,
+    0.52
+   ],
+   "lines": [
+    {
+     "text": "Now there's a little note on my window. It says, do you want to help?",
+     "emotion": "excited",
+     "pause": 0.4
+    }
+   ]
+  }
+ ]
+}

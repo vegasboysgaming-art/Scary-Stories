@@ -1,0 +1,10 @@
+// node render.js data.json out.mp4 lo hi   (or: data.json out-prefix --stills f1,f2,...)
+const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process'),{chromium}=require('playwright');
+const root=path.dirname(__dirname),three=path.join(os.homedir(),'.scary/node/node_modules/three');
+(async()=>{const[,,dj,out,a,b]=process.argv;const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0],f=u.startsWith('/three/')?path.join(three,u.slice(7)):path.join(root,u);fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':u.endsWith('js')?'text/javascript':'text/html'});s.end(d)})}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
+const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),pg=await br.newPage();let bad=0;pg.on('pageerror',e=>{console.error('page:',e.message);bad=1});pg.on('console',m=>{if(m.type()==='error')console.error(m.text())});
+await pg.goto(`http://127.0.0.1:${srv.address().port}/blocks/index.html`);await pg.waitForFunction('window.ready',null,{timeout:20000});const D=JSON.parse(fs.readFileSync(dj));await pg.evaluate(d=>load(d),D);
+if(a==='--stills'){let i=0;for(const f of b.split(',')){const t=Date.now();fs.writeFileSync(`${out}${i++}.jpg`,Buffer.from(await pg.evaluate(n=>shot(n),+f),'base64'));console.log(f,Date.now()-t,'ms')}}
+else{const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r',String(D.fps),'-i','-','-vf',`scale=1080:1920:flags=lanczos`,'-c:v','libx264','-threads','1','-preset','veryfast','-crf','20','-pix_fmt','yuv420p',out],{stdio:['pipe','inherit','inherit']});
+ for(let n=+a;n<+b;n++){const j=Buffer.from(await pg.evaluate(n=>shot(n),n),'base64');if(!ff.stdin.write(j))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();const c=await new Promise(r=>ff.on('close',r));if(c)bad=1}
+await br.close();srv.close();process.exit(bad)})().catch(e=>{console.error(e);process.exit(1)});

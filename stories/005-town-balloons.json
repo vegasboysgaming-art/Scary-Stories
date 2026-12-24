@@ -1,0 +1,121 @@
+{
+ "title": "In This Town, Never Let Go of Your Balloon",
+ "style": "town",
+ "teller": "kid",
+ "music_key": 0,
+ "description": "In this town, everybody gets a balloon on the day they're born.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "street",
+   "balloons": true,
+   "lines": [
+    {
+     "text": "In this town, everybody gets a balloon on the day they're born.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "Mine is blue!",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "sign",
+   "text": "WELCOME|Please hold on|to your balloon",
+   "lines": [
+    {
+     "text": "You have to hold on to it forever. Because if you let go, everybody forgets you.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "dinner",
+   "balloons": true,
+   "empty": true,
+   "lines": [
+    {
+     "text": "At my house, there's me, and Mom, and Dad. But we have four chairs.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "I asked who the other one is for. Mom said she doesn't know.",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "art": "drawing",
+   "zoom": [
+    1.0,
+    1.35
+   ],
+   "focus": [
+    0.62,
+    0.5
+   ],
+   "lines": [
+    {
+     "text": "Then I found an old drawing under my bed. There's four of us. And somebody has a red balloon.",
+     "emotion": "surprised"
+    }
+   ]
+  },
+  {
+   "art": "balloonsky",
+   "sky": "sunset",
+   "red": true,
+   "zoom": [
+    1.0,
+    1.3
+   ],
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "lines": [
+    {
+     "text": "So I climbed the big hill and looked up. All the lost balloons are still up there.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "And I yelled, I don't know your name, but I'm saving your chair!",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "window",
+   "sky": "pink",
+   "balloon": "red",
+   "note": "Shh.|I remember you.",
+   "zoom": [
+    1.0,
+    1.35
+   ],
+   "focus": [
+    0.5,
+    0.52
+   ],
+   "lines": [
+    {
+     "text": "This morning, there was a red balloon tied to my window.",
+     "emotion": "surprised",
+     "pause": 0.4
+    },
+    {
+     "text": "And a note. It said, I remember you.",
+     "emotion": "nervous",
+     "pause": 0.3
+    }
+   ]
+  }
+ ]
+}
