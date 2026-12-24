@@ -4,13 +4,14 @@ import sys, os, math, subprocess, tempfile, wave, multiprocessing as mp
 import numpy as np, cv2
 from scipy.ndimage import gaussian_filter1d, map_coordinates
 from scipy.signal import butter, sosfilt
+cv2.setNumThreads(1)   # before any forking: OpenCV's thread pool deadlocks in forked workers
 W,H,FPS=1080,1920,30; FOV=67; F=H/2/math.tan(math.radians(FOV/2)); LON=40; LAT=(-46,62)
 A=np.load(sys.argv[1]); SHEET='--sheet' in sys.argv; T=float(sys.argv[3]) if len(sys.argv)>3 and not SHEET else 12
 N=int(T*FPS); R=np.random.default_rng(21)
 # the sky: faint cloud, a little lighter toward the horizon. Trees are darker than it, so they stay in front
 up=88; A=np.pad(A,((int((up-LAT[1])*A.shape[0]/(LAT[1]-LAT[0])),0),(0,0)),mode='edge'); LAT=(LAT[0],up)   # open sky above the render
 hh,ww=A.shape; lat=np.linspace(LAT[1],LAT[0],hh)[:,None]; c=cv2.resize(R.normal(size=(14,9)).astype('f4'),(ww,hh),interpolation=cv2.INTER_CUBIC)
-sky=(np.abs(A-.02)<.0008)&(lat>-1); A=np.where(sky,.0125*(1.0+.09*c+.3*np.exp(-np.maximum(lat,0)/22)),A).astype('f4')
+sky=(np.abs(A-.02)<.0008)&(lat>-1); A=np.where(sky,.0125*(1.0+.09*c*np.clip((58-lat)/20,0,1)+.3*np.exp(-np.maximum(lat,0)/22)),A).astype('f4')
 
 def shake(n,sig,amp,seed):
     x=gaussian_filter1d(np.random.default_rng(seed).normal(size=n+400),sig)[200:200+n]; return x/x.std()*amp
@@ -27,7 +28,7 @@ def basis(i):
 def view(i):
     f,s,u=basis(i); d=[f[k]+px*s[k]+py*u[k] for k in range(3)]
     lo=np.degrees(np.arctan2(d[0],d[1])); la=np.degrees(np.arctan2(d[2],np.hypot(d[0],d[1])))
-    return cv2.remap(A,((lo+LON)/(2*LON)*ww-.5).astype('f4'),((LAT[1]-la)/(LAT[1]-LAT[0])*hh-.5).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+    return cv2.remap(A,((lo+LON)/(2*LON)*ww-.5).astype('f4'),((LAT[1]-la)/(LAT[1]-LAT[0])*hh-.5).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)
 
 # snow: flakes in a box around the camera that wraps round, so it never runs out
 M=7500; lo=np.array([-7,.35,-4.]); size=np.array([14,13.65,13.]); P0=R.random((M,3))*size; rad=R.lognormal(math.log(.0056),.42,M).clip(.002,.014)
@@ -37,7 +38,7 @@ def flakes(tt):
     return (P0+vel*tt+[gust*1.2,0,0]+.09*np.sin(wob*tt*2+ph))%size+lo
 def snow(i,img):
     """draw each flake as an irregular lump, smeared by the shutter and softened when it is very close"""
-    tt=i/FPS; SUB=5; pts=[]
+    tt=i/FPS; SUB=12; pts=[]
     for q in range(SUB):
         e=q/(SUB-1)*.62; f0,s0,u0=basis(i); f1,s1,u1=basis(i+1); f,s,u=(a*(1-e)+b*e for a,b in((f0,f1),(s0,s1),(u0,u1)))
         d=flakes(tt+e/FPS)-[0,0,1.65]; z=d@f; pts.append((W/2+F*(d@s)/np.maximum(z,.05),H/2-F*(d@u)/np.maximum(z,.05),z,d))
@@ -78,13 +79,12 @@ def wind(n,sr=48000):
     x=np.stack(ch,1); x*=.42/np.abs(x).max(); t=np.arange(n)/sr; return x*np.minimum(1,np.minimum(t/.8,(n/sr-t)/1.2))[:,None]
 
 def part(a,b,path):
-    cv2.setNumThreads(1); f=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','medium','-crf','17','-vf','scale=out_color_matrix=bt709','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',path],stdin=subprocess.PIPE)
+    f=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','medium','-crf','17','-vf','scale=out_color_matrix=bt709','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',path],stdin=subprocess.PIPE)
     for i in range(a,b): f.stdin.write(frame(i).tobytes())
     f.stdin.close(); assert f.wait()==0
 if __name__=='__main__':
     out=sys.argv[2]; ctx=mp.get_context('fork'); q=os.cpu_count() or 1
     if SHEET:
-        cv2.setNumThreads(1)
         with ctx.Pool(q) as p: fr=p.map(frame,[int(x*FPS) for x in(.6,2.4,3.2,4.2,6.5,11)])
         cv2.imwrite(out,np.hstack([cv2.resize(x,(540,960),interpolation=cv2.INTER_AREA) for x in fr])[:,:,::-1]); sys.exit()
     d=tempfile.mkdtemp(); cut=[N*k//q for k in range(q+1)]; ps=[ctx.Process(target=part,args=(cut[k],cut[k+1],f'{d}/{k}.mp4')) for k in range(q)]
