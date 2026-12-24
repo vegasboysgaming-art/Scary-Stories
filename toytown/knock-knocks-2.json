@@ -1,0 +1,17 @@
+{
+ "title": "The Knock Knocks, Part 2",
+ "shots": "part2", "badge": "PART 2",
+ "speed": 1.1, "outro": 2.7, "drone_line": 4, "sting_line": 5,
+ "fx": [["knock", 0, 3, 0], ["creak", 0, 7, 0], ["slam", 8, "end", 0.4], ["tap", 8, "end", 1.15], ["tap", 8, "end", 1.45], ["tap", 8, "end", 1.75]],
+ "lines": [
+  {"who": "boy", "emotion": "excited", "text": "The new door knocked. So the girl opened it."},
+  {"who": "boy", "emotion": "neutral", "text": "Behind it was her own room. Same bed. Same lamp."},
+  {"who": "boy", "emotion": "nervous", "text": "And the same girl, already looking at her.", "cap": 1500},
+  {"who": "girl", "emotion": "nervous", "text": "Don't turn around. They're right behind you.", "pause": 0.1, "cap": 1480},
+  {"who": "boy", "emotion": "nervous", "text": "She looked for her old door. It was gone.", "cap": 1400},
+  {"who": "boy", "emotion": "nervous", "text": "And the other two stepped out of the dark."},
+  {"who": "funny", "emotion": "excited", "text": "Knock, knock, knock!", "knock": true, "cap": 1570},
+  {"who": "girl", "emotion": "nervous", "text": "Who's there?", "pause": 0.2, "cap": 1480},
+  {"who": "villain", "emotion": "neutral", "text": "Now, it is your turn to knock.", "pause": 0.45, "cap": 1570}
+ ]
+}
