@@ -1,0 +1,9 @@
+// node render.js data.json out.mp4 lo hi   |   node render.js data.json prefix --stills f1,f2
+const http=require('http'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{chromium}=require('playwright');
+(async()=>{const[,,dj,out,a,b]=process.argv,srv=http.createServer((q,s)=>{fs.readFile(path.join(__dirname,path.normalize(q.url.split('?')[0])),(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':q.url.endsWith('js')?'text/javascript':q.url.endsWith('html')?'text/html':'font/woff2'});s.end(d)})}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
+const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),pg=await br.newPage();let bad=0;pg.on('pageerror',e=>{console.error('page:',e.message);bad=1});pg.on('console',m=>{if(m.type()==='error')console.error(m.text())});
+await pg.goto(`http://127.0.0.1:${srv.address().port}/index.html`);await pg.waitForFunction('window.ready');const D=JSON.parse(fs.readFileSync(dj));await pg.evaluate(d=>load(d),D);
+const f=async n=>Buffer.from(await pg.evaluate(n=>shot(n),n),'base64');
+if(a==='--stills'){let i=0;for(const n of b.split(',')){const t=Date.now();fs.writeFileSync(`${out}${String(i++).padStart(2,'0')}.jpg`,await f(+n));console.log(n,Date.now()-t,'ms')}}
+else{const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r',String(D.fps),'-i','-','-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','1','-preset','fast','-crf','19','-pix_fmt','yuv420p',out],{stdio:['pipe','inherit','inherit']});for(let n=+a;n<+b;n++)if(!ff.stdin.write(await f(n)))await new Promise(r=>ff.stdin.once('drain',r));ff.stdin.end();if(await new Promise(r=>ff.on('close',r)))bad=1}
+await br.close();srv.close();process.exit(bad)})().catch(e=>{console.error(e);process.exit(1)});
