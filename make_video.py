@@ -6,7 +6,7 @@ W,H,FPS,SR=1080,1920,24,24000
 F="/usr/share/fonts/truetype/"
 rng=np.random.default_rng(7)
 
-from scenes import ART, MOODS, tint
+from scenes import ART, LIVE, MOODS, tint
 import sys; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'series'))
 from dialogue import say, music
 
@@ -40,6 +40,11 @@ def main():
     noise=np.convolve(rng.normal(size=n),np.ones(6)/6,'same')
     for x,y,s in spans:
         if s.get('rain'): i,j=int(x*SR),int(y*SR); bed[i:j]+=noise[i:j]*.035
+    for x,y,s in spans:
+        if s.get('tick'):  # one clock tick a second, in step with the hands (or the digits, which land on zero at the cut)
+            q=x if s['art']=='clocks' or 'start' in s else y-int(y-x)
+            while q<y-.05:
+                i=int(q*SR); u=np.arange(min(int(.09*SR),n-i))/SR; bed[i:i+len(u)]+=(np.sin(2*np.pi*2100*u)*np.exp(-90*u)+.8*np.sin(2*np.pi*760*u)*np.exp(-55*u))*.11; q+=1
     for q in stings:
         m=(t>=q)&(t<q+3); u=t[m]-q
         bed[m]+=sum(np.sin(2*np.pi*f*u) for f in(466,493,523,87))*np.exp(-1.6*u)*np.minimum(1,u*30)*.05
@@ -61,7 +66,9 @@ def main():
             tt=i/FPS; j=next(q for q,(x,y,_) in enumerate(spans) if tt<y or q==len(spans)-1); x0,x1,s=spans[j]
             p=(tt-x0)/(x1-x0); z0,z1=s.get('zoom',[1.02,1.14]); z=z0+(z1-z0)*p; fx,fy=s.get('focus',[.5,.5])
             w,h=W/z,H/z; l=min(max(fx*W-w/2,0),W-w); u=min(max(fy*H-h/2,0),H-h)
-            im=pics[j].resize((W,H),Image.BILINEAR,box=(l,u,l+w,u+h))
+            pic=pics[j]
+            if s['art'] in LIVE: pic=pic.copy(); LIVE[s['art']](ImageDraw.Draw(pic),s,tt-x0,x1-tt)
+            im=pic.resize((W,H),Image.BILINEAR,box=(l,u,l+w,u+h))
             if s.get('rain'):
                 d=ImageDraw.Draw(im); r=np.random.default_rng(i)
                 for X,Y,L in zip(r.integers(0,W,110),r.integers(-50,H,110),r.integers(30,80,110)): d.line([X,Y,X-L//6,Y+L],fill=(82,94,116),width=2)

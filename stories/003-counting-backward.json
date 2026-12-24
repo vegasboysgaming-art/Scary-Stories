@@ -1,0 +1,32 @@
+{
+ "title": "Every Clock on Earth Is Counting Backward",
+ "description": "Nobody knows what happens when they reach zero.\n\nAn original short horror story. Fiction, with AI-generated narration.\n\n#scarystories #horror #shorts",
+ "tags": ["scary stories", "horror", "creepypasta", "shorts"],
+ "mood": "frozen", "teller": "narrator", "music_key": -2,
+ "scenes": [
+  {"art": "clocks", "mood": "sepia", "tick": true, "zoom": [1.0, 1.25], "focus": [0.5, 0.42], "lines": [
+    "What if every clock on Earth started counting backward?",
+    {"text": "Nobody knows what happens when they reach zero.", "pause": 0.2}]},
+  {"art": "countdown", "start": 259207, "tick": true, "zoom": [1.0, 1.12], "lines": [
+    "It started at three in the morning. Phones. Watches. Church bells. All of them, running in reverse."]},
+  {"art": "tv", "figure": true, "zoom": [1.1, 1.35], "focus": [0.5, 0.48], "lines": [
+    {"who": "girl", "emotion": "nervous", "text": "Scientists cannot explain it. Please, stay inside, and stay calm."}]},
+  {"art": "city", "zoom": [1.0, 1.15], "focus": [0.5, 0.45], "lines": [
+    "Nobody stayed calm. By the last night, the whole city had gone silent."]},
+  {"art": "hallway", "mood": "violet", "lines": [
+    "Then my sister called.",
+    {"who": "sister", "emotion": "nervous", "text": "Think about it. When we were little, who counted down to zero?"}]},
+  {"art": "bedroom", "zoom": [1.0, 1.35], "focus": [0.75, 0.45], "lines": [
+    {"emotion": "nervous", "text": "The seeker, I said. In hide and seek."},
+    {"who": "sister", "emotion": "nervous", "text": "So why is nobody hiding?", "pause": 0.4}]},
+  {"art": "countdown", "mood": "blood", "tick": true, "zoom": [1.05, 1.38], "lines": [
+    {"emotion": "nervous", "text": "I looked at the clock. Only seconds left."},
+    {"emotion": "nervous", "text": "I ran for the closet, and I shut the door."}]},
+  {"art": "countdown", "mood": "blood", "start": 0, "zoom": [1.38, 1.44], "sting": true, "lines": [
+    {"text": "And then, the clock hit zero.", "pause": 0.3}]},
+  {"art": "city", "dark": true, "zoom": [1.0, 1.1], "focus": [0.5, 0.45], "lines": [
+    "Every light on Earth went out. And from the sky, a voice."]},
+  {"art": "city", "dark": true, "figure": true, "mood": "blood", "zoom": [1.05, 1.6], "focus": [0.5, 0.3], "sting": true, "lines": [
+    {"who": "villain", "text": "Ready or not, here I come.", "pause": 0.7}]}
+ ]
+}

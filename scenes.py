@@ -199,8 +199,71 @@ def tv(s):
     if s.get('figure'): person(d,540,1158,380,(14,16,20)); d.rectangle([228,1160,852,1190],fill=(28,24,24))
     for q in(-1,1): d.line([540,630,540+q*170,410],fill=(70,70,72),width=7)
     return img
+# Clock scenes. The still art comes from ART; LIVE draws the moving parts on every frame: (draw, scene, seconds in, seconds left)
+CLOCKS=[(540,800,330),(190,330,150),(880,300,185),(520,220,110),(150,1240,130),(900,1260,160),(520,1290,115),(110,760,88),(975,800,82)]
+def clocks(s):
+    img=gradient((58,50,44),(20,17,16)); d=ImageDraw.Draw(img)
+    for x in range(0,W,120): d.line([x,0,x,H],fill=(40,34,31),width=5)
+    for x,y,r in CLOCKS:
+        d.ellipse([x-r-6,y-r+22,x+r+26,y+r+36],fill=(16,13,12)); d.ellipse([x-r,y-r,x+r,y+r],fill=(70,48,30)); q=r*.88; d.ellipse([x-q,y-q,x+q,y+q],fill=(206,198,176))
+        f=ImageFont.truetype(F+"liberation/LiberationSerif-Bold.ttf",int(r*.21))
+        for n in range(60):
+            a=n*np.pi/30; o=r*.84; i=r*(.76 if n%5==0 else .81); d.line([x+i*np.sin(a),y-i*np.cos(a),x+o*np.sin(a),y-o*np.cos(a)],fill=(40,32,28),width=max(1,int(r*(.022 if n%5==0 else .008))))
+        for n in range(1,13): a=n*np.pi/6; d.text((x+r*.62*np.sin(a),y-r*.62*np.cos(a)),str(n),font=f,fill=(40,32,28),anchor='mm')
+    return img
+def clocks_live(d,s,t,left):
+    k=int(t); step=k+min(1,(t-k)*9)-1  # a quick jump backward once a second
+    for i,(x,y,r) in enumerate(CLOCKS):
+        sec=-step*np.pi/30+i; mi=1.1+i*2-t*(.35+.1*(i%3)); hr=.4+i-t*.06
+        for a,l,w,c in((hr,.42,.05,(24,18,16)),(mi,.64,.034,(24,18,16)),(sec,.74,.014,(150,24,18))):
+            d.line([x-r*.12*np.sin(a),y+r*.12*np.cos(a),x+r*l*np.sin(a),y-r*l*np.cos(a)],fill=c,width=max(2,int(r*w)))
+        d.ellipse([x-r*.05,y-r*.05,x+r*.05,y+r*.05],fill=(24,18,16))
+def countdown(s):
+    img=gradient((12,12,18),(5,5,8)); d=ImageDraw.Draw(img); d.rectangle([0,1130,W,H],fill=(30,22,20)); d.rectangle([0,1130,W,1146],fill=(52,38,32))
+    img=glow(img,[150,760,930,1240],(110,12,8),110); d=ImageDraw.Draw(img)
+    for x in(230,850): d.ellipse([x-40,1090,x+40,1165],fill=(8,8,9))
+    d.rounded_rectangle([110,740,970,1130],54,fill=(22,22,25),outline=(48,48,54),width=6); d.rounded_rectangle([150,790,930,1080],24,fill=(12,3,3)); return img
+SEG={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg'}
+def countdown_live(d,s,t,left):
+    v=max(0,s['start']-int(t)) if 'start' in s else int(np.ceil(left)); T=f'{v//3600:02d}:{v//60%60:02d}:{v%60:02d}'
+    on=(255,48,30) if v or t%.5<.32 else (60,10,8); x=184; w,h,k=84,196,17; y=838
+    for ch in T:
+        if ch==':':
+            for q in(.3,.7): d.rectangle([x,y+h*q-9,x+18,y+h*q+9],fill=on)
+            x+=48; continue
+        m=y+h/2; B={'a':(x+k,y,x+w-k,y+k),'d':(x+k,y+h-k,x+w-k,y+h),'g':(x+k,m-k/2,x+w-k,m+k/2),'f':(x,y+k,x+k,m-k/2),'b':(x+w-k,y+k,x+w,m-k/2),'e':(x,m+k/2,x+k,y+h-k),'c':(x+w-k,m+k/2,x+w,y+h-k)}
+        for q,b in B.items(): d.rectangle(b,fill=on if q in SEG[ch] else (30,6,5))
+        x+=w+22
+def city(s):
+    dark=s.get('dark'); img=gradient((8,10,20),(30,32,44) if dark else (70,66,84)); r=np.random.default_rng(8)
+    if s.get('figure'):  # something enormous standing behind the skyline
+        img=glow(img,[250,300,830,1100],(46,40,48),120); d=ImageDraw.Draw(img); c=(5,5,8)
+        d.ellipse([400,300,680,660],fill=c); d.rounded_rectangle([490,600,590,800],30,fill=c); d.polygon([(500,720),(580,720),(860,860),(960,1500),(120,1500),(220,860)],fill=c); eyes(d,540,480,62,17,(250,240,215))
+    d=ImageDraw.Draw(img)
+    for n,c in enumerate(((30,31,42),(19,20,29),(10,11,17))):
+        if dark: c=tuple(v*2//3 for v in c)
+        x=-30
+        while x<W:
+            w=int(r.integers(90,170)); y=int(r.integers(900,1120))+n*150
+            if s.get('figure') and n==0: y+=130
+            d.rectangle([x,y,x+w,H],fill=c)
+            for wx in range(x+16,x+w-20,30):
+                for wy in range(y+24,1700,46):
+                    if r.random()<.3 and not dark: d.rectangle([wx,wy,wx+13,wy+20],fill=(196,160,92))
+            x+=w+int(r.integers(0,14))
+    if not s.get('figure'):
+        c=(9,9,14); d.rectangle([425,640,655,H],fill=c); d.polygon([(400,640),(680,640),(540,330)],fill=c)
+        if not dark: img=glow(img,[450,680,630,860],(90,78,46),60); d=ImageDraw.Draw(img)
+        d.ellipse([445,675,635,865],fill=(28,28,34) if dark else (226,214,176))
+        for n in range(12): a=n*np.pi/6; d.line([540+76*np.sin(a),770-76*np.cos(a),540+88*np.sin(a),770-88*np.cos(a)],fill=(12,11,14),width=6)
+    return img
+def city_live(d,s,t,left):
+    if s.get('figure'): return
+    m=0 if s.get('dark') else -t*1.3-.4; h=0 if s.get('dark') else -t*.11-.3
+    for a,l,w in((h,46,11),(m,72,7)): d.line([540,770,540+l*np.sin(a),770-l*np.cos(a)],fill=(8,8,11),width=w)
 ART={'house':house,'note':note,'car':car,'forest':forest,'hallway':hallway,'bedroom':bedroom,'phone':phone,'stairs':stairs,'road':road,
-     'lake':lake,'graveyard':graveyard,'kitchen':kitchen,'basement':basement,'tv':tv}
+     'lake':lake,'graveyard':graveyard,'kitchen':kitchen,'basement':basement,'tv':tv,'clocks':clocks,'countdown':countdown,'city':city}
+LIVE={'clocks':clocks_live,'countdown':countdown_live,'city':city_live}
 # mood = colour grade for a whole story, or one scene
 MOODS={'natural':(1,1,1),'blood':(1.35,.78,.74),'sickly':(.95,1.2,.74),'frozen':(.8,1.02,1.32),'sepia':(1.25,1.02,.74),'violet':(1.12,.82,1.28)}
 def tint(img,mood):
@@ -209,6 +272,9 @@ def tint(img,mood):
     return Image.fromarray(np.clip(a,0,255).astype('uint8'))
 if __name__=='__main__':
     T=[(k,{'figure':f}) for k in ART if k not in('house','note','car','phone') for f in(False,True)]+[('phone',{}),('house',{'windows':12})]
-    ms=list(MOODS); sh=Image.new('RGB',(8*216,3*384))
-    for i,(k,o) in enumerate(T[:24]): sh.paste(tint(ART[k](o),ms[(i//2)%len(ms)] if '--moods' in sys.argv else 'natural').resize((216,384)),(i%8*216,i//8*384))
+    ms=list(MOODS); sh=Image.new('RGB',(8*216,-(-len(T)//8)*384))
+    for i,(k,o) in enumerate(T):
+        im=ART[k](o)
+        if k in LIVE: LIVE[k](ImageDraw.Draw(im),o,1.5,7)
+        sh.paste(tint(im,ms[(i//2)%len(ms)] if '--moods' in sys.argv else 'natural').resize((216,384)),(i%8*216,i//8*384))
     sh.save(sys.argv[1])
