@@ -1,0 +1,18 @@
+{
+ "title": "What If All Metal Disappeared for 5 Seconds?",
+ "description": "Five seconds. No metal. The last second is the one that matters.\n\nA speculative what-if, with AI-generated narration.\n\n#whatif #science #shorts",
+ "tags": ["what if", "science", "earth", "shorts"],
+ "teller": "narrator",
+ "music_key": -3,
+ "scenes": [
+  {"id": "hook", "lines": ["What if all metal disappeared?", "Just for five seconds."], "cues": {"vanish": "disappeared"}},
+  {"id": "plane", "count": [0, 1], "lines": ["Second one. Ten thousand planes vanish from the sky.", "The passengers do not.", "In five seconds, they fall the height of a forty story building."], "cues": {"vanish": "vanish", "fall": "fall"}},
+  {"id": "road", "count": [1, 2], "lines": ["Second two. Every car is gone.", "The drivers are still doing seventy."], "cues": {"vanish": "gone"}},
+  {"id": "tower", "count": [2, 3], "lines": ["Second three. The steel inside every skyscraper is gone.", "The concrete has nothing left to hold on to."], "cues": {"vanish": "gone", "fall": "nothing"}},
+  {"id": "body", "count": [3, 4], "lines": ["Second four. There is iron in your blood.", "About as much as one small nail.", "Without it, your blood cannot carry oxygen.", "Ten seconds of that, and you black out. You only have to last five."], "cues": {"iron": "iron", "nail": "nail", "drain": "Without", "black": "black"}},
+  {"id": "core", "count": [4, 5], "lines": ["Second five. This is the bad one.", "The center of the Earth is a ball of iron, wider than Mars.", "Now it is a hole.", "And the rock around it starts to fall in."], "cues": {"mars": "Mars", "vanish": "hole", "fall": "fall"}},
+  {"id": "back", "lines": ["Then, all the metal comes back.", "Empty planes. Bare steel skeletons. Silence.", "You made it."], "cues": {"back": "back", "planes": "Empty", "skel": "Bare"}},
+  {"id": "shock", "lines": ["But the core came back inside rock that was already caving in.", "And that shock wave is on its way up."], "cues": {"back": "back", "wave": "shock"}},
+  {"id": "end", "lines": ["It reaches you in about four minutes."], "cues": {}}
+ ]
+}
