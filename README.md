@@ -9,3 +9,7 @@ Original short horror stories turned into vertical narrated videos.
 
 `./setup.sh` once, then `./make.sh 001-count-the-windows`.
 The daily routine is in [DAILY.md](DAILY.md).
+
+`toytown/` makes fast 3D toy-town Shorts. From that folder, once: `npm install`. Then:
+`~/.scary/venv/bin/python audio.py knock-knocks.json WORKDIR && node render.js WORKDIR ../videos/004-knock-knocks.mp4`
+(add `--sheet` with a `.jpg` name to preview every shot).

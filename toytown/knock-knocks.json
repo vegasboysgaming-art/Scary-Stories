@@ -1,0 +1,15 @@
+{
+ "title": "The Knock Knocks",
+ "speed": 1.1,
+ "lines": [
+  {"who": "boy", "emotion": "excited", "text": "On this street, every night at two in the morning, the Knock Knocks wake up."},
+  {"who": "funny", "emotion": "excited", "text": "Knock, knock, knock!", "knock": true},
+  {"who": "boy", "emotion": "excited", "text": "Three giant doors, with legs, walking from yard to yard."},
+  {"who": "boy", "emotion": "neutral", "text": "By morning, one house always has an extra door."},
+  {"who": "boy", "emotion": "nervous", "text": "Nobody remembers building it. And nobody should ever open it."},
+  {"who": "boy", "emotion": "neutral", "text": "One night, a girl counted the doors in her room."},
+  {"who": "boy", "emotion": "nervous", "text": "One. Two. But she only has one door."},
+  {"who": "boy", "emotion": "nervous", "text": "And then, the new door went."},
+  {"who": "funny", "emotion": "excited", "text": "Knock, knock, knock!", "knock": true, "pause": 0.35}
+ ]
+}

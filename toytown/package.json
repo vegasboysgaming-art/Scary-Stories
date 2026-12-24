@@ -1,0 +1,9 @@
+{
+  "name": "toytown",
+  "private": true,
+  "description": "3D toy-town Shorts, drawn with three.js",
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.3.1",
+    "three": "^0.188.0"
+  }
+}
