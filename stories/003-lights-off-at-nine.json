@@ -1,0 +1,164 @@
+{
+ "title": "Every Light Goes Off at Nine",
+ "teller": "mysterious",
+ "mood": "frozen",
+ "music_key": -9,
+ "description": "On Christmas Eve, our whole town goes dark. Nobody tells the new people why.\n\nAn original short horror story. Fiction, with AI-generated narration.\n\n#scarystories #horror #shorts",
+ "tags": [
+  "scary stories",
+  "horror",
+  "creepypasta",
+  "shorts",
+  "christmas horror"
+ ],
+ "scenes": [
+  {
+   "art": "village",
+   "lit": 20,
+   "snow": true,
+   "lines": [
+    {
+     "text": "On Christmas Eve, our whole town turns off its lights at nine."
+    }
+   ],
+   "mood": "natural"
+  },
+  {
+   "art": "village",
+   "lit": 0,
+   "snow": true,
+   "zoom": [
+    1.14,
+    1.2
+   ],
+   "lines": [
+    {
+     "text": "Nobody tells the new people why."
+    }
+   ],
+   "mood": "natural"
+  },
+  {
+   "art": "house",
+   "windows": 12,
+   "snow": true,
+   "zoom": [
+    1.1,
+    1.5
+   ],
+   "focus": [
+    0.5,
+    0.44
+   ],
+   "lines": [
+    {
+     "text": "This year, a family moved in on the hill. At nine o'clock, one window was still glowing."
+    },
+    {
+     "text": "That is not a light. That is an invitation.",
+     "who": "narrator",
+     "emotion": "nervous",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "art": "graveyard",
+   "figure": true,
+   "snow": true,
+   "zoom": [
+    1.1,
+    1.7
+   ],
+   "focus": [
+    0.31,
+    0.55
+   ],
+   "sting": true,
+   "lines": [
+    {
+     "text": "My grandfather pointed to the old graveyard. Something was standing between the stones.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "It was looking at their window.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "forest",
+   "snow": true,
+   "lines": [
+    {
+     "text": "I ran through the woods to warn them.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "hallway",
+   "figure": true,
+   "mood": "sepia",
+   "zoom": [
+    1.0,
+    1.3
+   ],
+   "focus": [
+    0.5,
+    0.52
+   ],
+   "lines": [
+    {
+     "text": "Their front door was open. The father was waiting in the hall."
+    },
+    {
+     "text": "Please, turn it off! It only visits a house with a light on!",
+     "emotion": "nervous"
+    },
+    {
+     "text": "We know. It has followed us for years.",
+     "who": "villain",
+     "pause": 0.6
+    }
+   ]
+  },
+  {
+   "art": "hallway",
+   "figure": true,
+   "mood": "sepia",
+   "zoom": [
+    1.5,
+    2.3
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "lines": [
+    {
+     "text": "So tonight, we found it somebody else.",
+     "who": "villain",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "art": "village",
+   "lit": 30,
+   "snow": true,
+   "zoom": [
+    1.0,
+    1.2
+   ],
+   "sting": true,
+   "lines": [
+    {
+     "text": "I turned around. All over town, every light was coming on.",
+     "emotion": "surprised"
+    }
+   ],
+   "mood": "natural"
+  }
+ ]
+}

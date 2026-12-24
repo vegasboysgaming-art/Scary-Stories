@@ -197,9 +197,27 @@ def tv(s):
     d.rectangle([0,1420,W,H],fill=(18,15,16)); d.rectangle([150,1240,930,1450],fill=(34,24,20)); d.rounded_rectangle([190,630,890,1240],34,fill=(28,24,24))
     n=np.random.default_rng(1).integers(50,170,(120,156)).astype('uint8'); n=Image.fromarray(n).resize((624,480),0).convert('RGB'); img.paste(n,(228,680))
     if s.get('figure'): person(d,540,1158,380,(14,16,20)); d.rectangle([228,1160,852,1190],fill=(28,24,24))
+    if s.get('label'): d.rectangle([600,1085,838,1150],fill=(10,12,14)); d.text((719,1117),s['label'],font=ImageFont.truetype(F+'dejavu/DejaVuSansMono-Bold.ttf',42),fill=(230,240,230),anchor='mm')
     for q in(-1,1): d.line([540,630,540+q*170,410],fill=(70,70,72),width=7)
     return img
-ART={'house':house,'note':note,'car':car,'forest':forest,'hallway':hallway,'bedroom':bedroom,'phone':phone,'stairs':stairs,'road':road,
+def village(s):
+    """A snowy town on a hill. lit = how many windows glow (0 to 40)."""
+    img=gradient((8,12,26),(44,54,78)); d=ImageDraw.Draw(img); r=np.random.default_rng(12)
+    d.ellipse([140,250,270,380],fill=(200,206,210)); win=[]
+    d.polygon([(0,900),(330,760),(700,850),(W,720),(W,H),(0,H)],fill=(52,62,84))
+    for y,z,n in((900,.7,6),(1060,1,5),(1270,1.4,4)):
+        for q in range(n):
+            x=(q+.5)*W/n+r.integers(-20,20); w,h=62*z,96*z; c=int(16+z*6)
+            d.rectangle([x-w,y-h,x+w,y],fill=(c,c+2,c+8)); d.polygon([(x-w*1.2,y-h),(x,y-h*1.75),(x+w*1.2,y-h)],fill=(150,160,180)); d.rectangle([x+w*.45,y-h*1.75,x+w*.7,y-h*1.3],fill=(c,c+2,c+8))
+            d.rectangle([x-w*.16,y-h*.45,x+w*.16,y],fill=(8,9,14)); win+=[(x+g*w*.55,y-h*.62,z) for g in(-1,1)]
+        d.rectangle([0,y,W,y+30],fill=(74,84,106))
+        d.rectangle([0,y+30,W,H],fill=(int(52+z*14),int(62+z*14),int(84+z*14)))
+    order=np.random.default_rng(1).permutation(len(win)); lit=set(order[:s.get('lit',0)].tolist()); g=Image.new('RGB',(W,H)); q=ImageDraw.Draw(g)
+    for i in lit: x,y,z=win[i]; q.rectangle([x-20*z,y-22*z,x+20*z,y+22*z],fill=(255,170,60))
+    img=Image.fromarray(np.clip(np.asarray(img).astype(int)+np.asarray(g.filter(ImageFilter.GaussianBlur(30))),0,255).astype('uint8')); d=ImageDraw.Draw(img)
+    for i,(x,y,z) in enumerate(win): d.rectangle([x-13*z,y-16*z,x+13*z,y+16*z],fill=(255,206,110) if i in lit else (30,36,52))
+    return img
+ART={'village':village,'house':house,'note':note,'car':car,'forest':forest,'hallway':hallway,'bedroom':bedroom,'phone':phone,'stairs':stairs,'road':road,
      'lake':lake,'graveyard':graveyard,'kitchen':kitchen,'basement':basement,'tv':tv}
 # mood = colour grade for a whole story, or one scene
 MOODS={'natural':(1,1,1),'blood':(1.35,.78,.74),'sickly':(.95,1.2,.74),'frozen':(.8,1.02,1.32),'sepia':(1.25,1.02,.74),'violet':(1.12,.82,1.28)}

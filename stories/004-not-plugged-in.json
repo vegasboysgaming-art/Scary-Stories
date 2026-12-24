@@ -1,0 +1,159 @@
+{
+ "title": "This TV Isn't Plugged In",
+ "teller": "funny",
+ "mood": "sickly",
+ "music_key": -3,
+ "description": "Grandma's old TV only gets one channel. It's our house.\n\nAn original short horror story. Fiction, with AI-generated narration.\n\n#scarystories #horror #shorts",
+ "tags": [
+  "scary stories",
+  "horror",
+  "creepypasta",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "tv",
+   "lines": [
+    {
+     "text": "So, Grandma's old TV only gets one channel. Which is weird, because it isn't even plugged in."
+    }
+   ]
+  },
+  {
+   "art": "kitchen",
+   "figure": true,
+   "sting": true,
+   "zoom": [
+    1.1,
+    1.7
+   ],
+   "focus": [
+    0.5,
+    0.34
+   ],
+   "lines": [
+    {
+     "text": "It shows a kitchen. Our kitchen. And there was a face at the window!",
+     "emotion": "surprised"
+    }
+   ]
+  },
+  {
+   "art": "kitchen",
+   "mood": "natural",
+   "lines": [
+    {
+     "text": "I ran in there to check. No face. Nothing.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "Relax. It's probably just an old recording.",
+     "who": "girl"
+    }
+   ]
+  },
+  {
+   "art": "tv",
+   "label": "9:05 PM",
+   "zoom": [
+    1.0,
+    1.5
+   ],
+   "focus": [
+    0.55,
+    0.52
+   ],
+   "lines": [
+    {
+     "text": "Wait. Look at the clock on the screen.",
+     "who": "girl",
+     "emotion": "nervous"
+    },
+    {
+     "text": "It isn't behind. It's five minutes ahead.",
+     "who": "girl",
+     "emotion": "nervous",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "art": "stairs",
+   "figure": true,
+   "sting": true,
+   "zoom": [
+    1.0,
+    1.5
+   ],
+   "focus": [
+    0.5,
+    0.38
+   ],
+   "lines": [
+    {
+     "text": "Then the picture changed. It was our stairs, and somebody was standing at the top.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "bedroom",
+   "mood": "natural",
+   "lines": [
+    {
+     "text": "We grabbed the TV, locked ourselves in my room, and waited.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "What does it show now?",
+     "who": "girl",
+     "emotion": "nervous",
+     "pause": 0.4
+    }
+   ]
+  },
+  {
+   "art": "tv",
+   "label": "9:12 PM",
+   "zoom": [
+    1.1,
+    1.4
+   ],
+   "lines": [
+    {
+     "text": "My room. It's empty."
+    },
+    {
+     "text": "Empty is good, right?",
+     "who": "girl",
+     "emotion": "nervous"
+    },
+    {
+     "text": "No. That's five minutes from now, and we're not in it.",
+     "emotion": "nervous",
+     "pause": 0.5
+    }
+   ]
+  },
+  {
+   "art": "bedroom",
+   "figure": true,
+   "mood": "natural",
+   "sting": true,
+   "zoom": [
+    1.4,
+    2.6
+   ],
+   "focus": [
+    0.77,
+    0.4
+   ],
+   "lines": [
+    {
+     "text": "And then, the closet door clicked.",
+     "emotion": "nervous"
+    }
+   ]
+  }
+ ]
+}
