@@ -36,7 +36,8 @@ def say(k,who,emo,text,tmp):
         for e2,pen in ((ex,1.2),(ex*.85,1.25),(.5,1.3),(.4,1.15)):
             try: x=_X['e'].say((who,sf.read(ref)[0]),text,e2,pen)
             except RuntimeError: continue
-            q,got=heard_ok(x,text)
+            q,got=heard_ok(x,text); a,b=words(text),words(got)
+            if not b or a[0]!=b[0] or a[-1]!=b[-1]: q-=.12  # stray sound before or after the line
             if q>best[0]: best=(q,x,got)
             if q>=.9: break
         q,x,got=best

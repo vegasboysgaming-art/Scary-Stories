@@ -1,0 +1,97 @@
+{
+ "title": "In This Town, Lost Things Walk Home",
+ "style": "town",
+ "teller": "kid",
+ "music_key": -2,
+ "description": "In this town, if you lose something, it walks home all by itself.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "walkers",
+   "seed": 5,
+   "lines": [
+    {
+     "text": "In this town, if you lose something, it walks home all by itself.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "door",
+   "who": "shoe",
+   "lines": [
+    {
+     "text": "I lost my shoe at the park. And then it knocked on our door!",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "walkers",
+   "only": "pack",
+   "seed": 6,
+   "lines": [
+    {
+     "text": "I lost my backpack, too. It came home with wet feet, and it was really mad at me.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "door",
+   "sky": "night",
+   "who": "self",
+   "late": true,
+   "lines": [
+    {
+     "text": "But last night, there was a really slow knock. So I opened the door.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "door",
+   "sky": "night",
+   "who": "self",
+   "open": true,
+   "lines": [
+    {
+     "text": "And it was me. Same hair. Same hoodie. Same everything.",
+     "emotion": "surprised",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "art": "door",
+   "sky": "night",
+   "who": "self",
+   "open": true,
+   "hug": true,
+   "lines": [
+    {
+     "text": "Mom ran right past me, and she hugged him. She said, we looked for you everywhere!",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "art": "tracks",
+   "sky": "sunset",
+   "seed": 6,
+   "lines": [
+    {
+     "text": "And now I can't stop thinking about it. If he's the one who got lost, then who am I?",
+     "emotion": "nervous",
+     "pause": 0.3
+    }
+   ]
+  }
+ ]
+}

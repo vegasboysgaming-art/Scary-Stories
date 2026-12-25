@@ -1,0 +1,93 @@
+{
+ "title": "In This Town, Nobody Can Push the Button",
+ "style": "town",
+ "teller": "kid",
+ "music_key": 1,
+ "description": "In this town, there's a big red button, and nobody is allowed to push it.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "button",
+   "seed": 3,
+   "lines": [
+    {
+     "text": "In this town, there's a big red button. And nobody is allowed to push it.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "classroom",
+   "text": "DO NOT PUSH|THE BUTTON",
+   "lines": [
+    {
+     "text": "Nobody knows what it does. My teacher says, don't even think about it.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "button",
+   "push": true,
+   "seed": 3,
+   "lines": [
+    {
+     "text": "So I thought about it. And then I pushed it.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "frozen",
+   "seed": 3,
+   "lines": [
+    {
+     "text": "And everybody stopped! My mom stopped. My dog stopped. Even the birds stopped, up in the sky!",
+     "emotion": "surprised"
+    }
+   ]
+  },
+  {
+   "art": "frozen",
+   "hat": true,
+   "seed": 7,
+   "lines": [
+    {
+     "text": "So I ate four cookies, and I put a party hat on my teacher. Then I pushed it again, and nobody even knew!",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "frozen",
+   "sky": "sunset",
+   "far": true,
+   "seed": 8,
+   "lines": [
+    {
+     "text": "But today, when everybody stopped, I heard footsteps.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "frozen",
+   "sky": "sunset",
+   "girl": true,
+   "seed": 8,
+   "lines": [
+    {
+     "text": "There was one other kid, walking right up to me. And she said, so you're the one who keeps doing that!",
+     "emotion": "surprised",
+     "pause": 0.2
+    }
+   ]
+  }
+ ]
+}
