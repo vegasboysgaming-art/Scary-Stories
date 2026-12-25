@@ -1,0 +1,102 @@
+{
+ "title": "In This Town, You Have to Say Good Night to the Moon",
+ "style": "town",
+ "teller": "kid",
+ "music_key": 3,
+ "description": "In this town, you have to say good night to the moon. Every single night.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "moonstreet",
+   "sky": "night",
+   "lines": [
+    {
+     "text": "In this town, you have to say good night to the moon. Every person. Every single night.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "sign",
+   "sky": "night",
+   "moon": true,
+   "text": "SAY GOOD NIGHT|or it comes closer",
+   "lines": [
+    {
+     "text": "Because if you forget, the moon comes closer, to check on you.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "moonstreet",
+   "sky": "night",
+   "wave": true,
+   "seed": 3,
+   "lines": [
+    {
+     "text": "So we all stand in the street and wave. Even my teacher. Even my dog!",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "bed",
+   "sky": "night",
+   "lines": [
+    {
+     "text": "But last night, I didn't say it. I got in my bed, and I pretended to be asleep.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "window",
+   "sky": "night",
+   "moon": true,
+   "lines": [
+    {
+     "text": "Then my whole room got really, really bright. The moon was right outside my window!",
+     "emotion": "surprised",
+     "pause": 0.3
+    },
+    {
+     "text": "And it was crying.",
+     "emotion": "sad",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "art": "moonface",
+   "sky": "night",
+   "lines": [
+    {
+     "text": "It said, everybody tells me good night. But nobody ever tells me good morning.",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "art": "sunhill",
+   "sky": "pink",
+   "lines": [
+    {
+     "text": "So today I woke up early, and I climbed the big hill, and I yelled, good morning, moon!",
+     "emotion": "excited"
+    },
+    {
+     "text": "And then somebody really warm, right behind me, said, hey. What about me?",
+     "emotion": "surprised",
+     "pause": 0.4
+    }
+   ]
+  }
+ ]
+}
