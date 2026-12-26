@@ -1,0 +1,99 @@
+{
+ "title": "In This Town, Everybody Has a Number",
+ "style": "town",
+ "teller": "narrator",
+ "music_key": 2,
+ "description": "In this town, everybody has a number floating over their head, and nobody knows what it counts.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "numbers",
+   "seed": 4,
+   "lines": [
+    {
+     "text": "In this town, everybody has a number floating over their head. And nobody knows what it counts.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "numbers",
+   "family": true,
+   "seed": 7,
+   "lines": [
+    {
+     "text": "My mom has twelve. My teacher has forty. And I have zero.",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "art": "bench",
+   "lines": [
+    {
+     "text": "Then a new kid came to our school, and nobody would sit with him. He had a zero, too.",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "art": "bench",
+   "both": true,
+   "lines": [
+    {
+     "text": "So I sat down next to him, and I gave him half of my sandwich.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "And both of our numbers turned into a one!",
+     "emotion": "excited",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "art": "numbers",
+   "friends": true,
+   "sky": "pink",
+   "seed": 5,
+   "lines": [
+    {
+     "text": "That's what they count. They count your friends.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "numbers",
+   "ghost": true,
+   "sky": "night",
+   "seed": 6,
+   "lines": [
+    {
+     "text": "But last night, I walked home all alone. And there was another number, floating right next to me.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "numbers",
+   "ghost": true,
+   "close": true,
+   "sky": "night",
+   "seed": 6,
+   "lines": [
+    {
+     "text": "There was nobody under it. And when I looked up at mine, it said two.",
+     "emotion": "nervous",
+     "pause": 0.3
+    }
+   ]
+  }
+ ]
+}

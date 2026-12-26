@@ -15,7 +15,8 @@ def base_say(k,who,emo,text,tmp):
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',tmp+'/i.wav','-af',f'rubberband=pitch={r:.6f}:pitchq=quality:formant=preserved,highpass=f=70,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=6500:t=q:w=1.2:g=-3,acompressor=threshold=-20dB:ratio=2:attack=8:release=120',tmp+'/o.wav'],check=True)
     y,_=sf.read(tmp+'/o.wav'); loud=np.sqrt((y[np.abs(y)>.02]**2).mean()); return y/loud*.13*(1+(e['gain']-1)*z)
 _X={}
-def words(t): return re.sub(r"[^a-z0-9 ]","",t.lower().replace("-"," ")).split()
+_N={str(i):w for i,w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}|{'30':'thirty','40':'forty','50':'fifty','60':'sixty','70':'seventy','80':'eighty','90':'ninety','100':'hundred'}
+def words(t): return [_N.get(w,w) for w in re.sub(r"[^a-z0-9 ]","",t.lower().replace("-"," ")).split()]
 def heard_ok(x,text):
     """Transcribe the line and compare it with the script."""
     if 'w' not in _X:

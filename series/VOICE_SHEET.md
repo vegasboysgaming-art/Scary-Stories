@@ -9,9 +9,8 @@ Permanent cast for the series and the scary stories. The settings live in `voice
 | Funny Friend (`funny`) | am_puck 65% + af_bella 35% | +2 semitones | 1.08 | Goofy, energetic, loyal | Quick and bouncy, comic timing | Wide, leans big |
 | Mysterious Kid (`mysterious`) | am_michael 55% + af_nicole 45% | +1 semitones | 0.97 | Guarded, knows too much | Quiet, low, unhurried | Narrow, small shifts |
 | Black Hoodie (`villain`) | am_fenrir 50% + am_onyx 50% | -0.5 semitones | 0.92 | Calm, patient, intriguing | Deep, smooth, never shouts | Narrow, controlled |
-| Narrator (`narrator`) | am_michael 100% | +0 semitones | 0.94 | Calm storyteller | Low, steady, close to the mic | Narrow |
+| Narrator (`narrator`), tells every In This Town episode | am_michael 100% | +0 semitones | 0.94 | Calm storyteller | Low, steady, close to the mic | Narrow |
 | Older Sister (`sister`) | bf_emma 100% | +0 semitones | 0.98 | Protective, worried | Clear, British accent, urgent | Medium |
-| Little Kid (`kid`), tells every In This Town episode | af_heart 100% | +4.5 semitones | 0.98 | Curious, honest, notices everything | Little-kid voice, tells you secrets | Wide |
 
 Emotions (`neutral, excited, nervous, surprised, sad, angry`) make small changes to pitch, pace and loudness. The voice underneath stays the same.
 

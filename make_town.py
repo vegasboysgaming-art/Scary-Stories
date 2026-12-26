@@ -9,8 +9,8 @@ st=json.load(open(sys.argv[1])); tmp=tempfile.mkdtemp(); pos=.25; seg=[]; cues=[
 for s in st['scenes']:
     t0=pos if spans else 0
     for l in s['lines']:
-        x=say(None,l.get('who',st.get('teller','kid')),l.get('emotion','neutral'),l['text'],tmp); pos+=l.get('pause',0); d=len(x)/SR-.25
-        seg.append((pos,x)); cues.append({'start':pos,'end':pos+d,'emotion':l.get('emotion','neutral'),'who':l.get('who','kid')})
+        x=say(None,l.get('who',st.get('teller','narrator')),l.get('emotion','neutral'),l['text'],tmp); pos+=l.get('pause',0); d=len(x)/SR-.25
+        seg.append((pos,x)); cues.append({'start':pos,'end':pos+d,'emotion':l.get('emotion','neutral'),'who':l.get('who','narrator')})
         ch=[];cur=[]
         for w in l['text'].split():
             cur.append(w)

@@ -5,12 +5,12 @@ Goal: exactly two new public YouTube Shorts every day, at 10:00 AM and 4:00 PM A
 
 1. **Check first.** List Metricool posts for today (brand 9184106) and compare with `posted.csv`. Only fill slots that are still empty; if both are filled, stop. A `posted.csv` row counts as filled. Check that yesterday's posts say PUBLISHED and report any that failed.
 2. **Write** `stories/NNN-town-slug.json` (next number). Read the existing `*-town-*` stories first.
-   - The same little kid (`teller: kid`) tells every episode in first person. The first words are always "In this town, ...". Each town has ONE strange rule.
+   - The normal storyteller voice (`teller: narrator`) tells every episode in first person, as the boy on screen. The user rejected the little-kid voice on 2026-12-25: never use a kid voice for narration again. The first words are always "In this town, ...". Each town has ONE strange rule.
    - Shape: the rule; what everybody does about it; the thing the kid noticed; the kid breaks or tests the rule; a last line that changes everything. Funny, strange and a bit eerie, sometimes touching.
-   - Simple kid sentences, 90-140 words, 35-55 seconds. New rule and new twist every time.
+   - Short, simple sentences, 90-140 words, 35-55 seconds. New rule and new twist every time.
    - Original only. No gore, death of children, self-harm, weapons, real people or brands. Never use the Roblox name or logo, or suggest it is official. Never imitate a real child's voice.
    - At least 5 scenes, and pictures must match the words. Scene functions are in `S` in `blocks/world.js`; options are read from `s.`. Add at least one new scene, prop or outfit per episode so the towns do not look alike, keeping the same lighting and character builder.
-   - The kid never changes: look `LOOK.kid`, voice `kid` in `series/voices.json`. Never edit either. Other speakers use the cast in `series/VOICE_SHEET.md`.
+   - The boy on screen never changes (`LOOK.kid`), and neither does the `narrator` voice in `series/voices.json`. Never edit either. Other speakers use the cast in `series/VOICE_SHEET.md`.
    - Emotions: neutral, excited, nervous, surprised, sad, angry. They also drive the faces.
    - Titles start with "In This Town". Descriptions include "Fiction, with AI-generated narration."
 3. **Preview:** `./setup.sh`, then `~/.scary/venv/bin/python make_town.py stories/NAME.json x --stills /tmp/NAME` and look at every still. Fix cropped people, hidden faces, clipping and text that does not fit.

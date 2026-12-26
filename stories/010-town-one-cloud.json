@@ -1,0 +1,97 @@
+{
+ "title": "In This Town, It Only Rains on One Person",
+ "style": "town",
+ "teller": "narrator",
+ "music_key": -1,
+ "description": "In this town, the rain picks one person every day. Just one.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "rainy",
+   "seed": 5,
+   "lines": [
+    {
+     "text": "In this town, the rain picks one person every day. Just one.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "rainy",
+   "mine": true,
+   "seed": 7,
+   "lines": [
+    {
+     "text": "A little cloud follows you around until bedtime, and nobody else gets wet.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "classroom",
+   "rain": true,
+   "text": "2 + 2 = 4|5 + 3 = 8",
+   "lines": [
+    {
+     "text": "Once, it picked my teacher, right in the middle of math class.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "rainhouse",
+   "seed": 6,
+   "lines": [
+    {
+     "text": "But all this week, it rained on the empty house at the end of my street. Nobody lives there.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "emptyroom",
+   "lines": [
+    {
+     "text": "So I went inside. And there was a tiny little cloud, hiding in the corner.",
+     "emotion": "surprised",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "art": "rainhouse",
+   "sad": true,
+   "seed": 6,
+   "lines": [
+    {
+     "text": "That's when I got it. The big cloud wasn't raining. It was crying. It was looking for its baby.",
+     "emotion": "sad",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "art": "rainy",
+   "both": true,
+   "sky": "pink",
+   "seed": 8,
+   "lines": [
+    {
+     "text": "So I opened the door. Now they both follow me around, and I'm always soaking wet.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "I think that's how clouds hug.",
+     "emotion": "excited",
+     "pause": 0.3
+    }
+   ]
+  }
+ ]
+}
