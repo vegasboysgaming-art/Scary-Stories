@@ -1,0 +1,91 @@
+{
+ "title": "In This Town, Every Mirror Is Late",
+ "style": "town",
+ "teller": "narrator",
+ "music_key": -4,
+ "description": "In this town, every mirror is one second late.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "mirror",
+   "front": true,
+   "lines": [
+    {
+     "text": "In this town, every mirror is one second late.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "mirror",
+   "wave": true,
+   "lines": [
+    {
+     "text": "You wave, and you wait. Then your reflection waves back.",
+     "emotion": "neutral",
+     "pause": 0.3
+    }
+   ]
+  },
+  {
+   "art": "mirror",
+   "mom": true,
+   "lines": [
+    {
+     "text": "My mom tells jokes to hers, and then she waits for it to laugh.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "mirror",
+   "empty": true,
+   "night": true,
+   "lines": [
+    {
+     "text": "But last night, mine was ten seconds late. And then it didn't show up at all.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "mirror",
+   "empty": true,
+   "night": true,
+   "note": "Are you okay?",
+   "lines": [
+    {
+     "text": "So I left a note on the mirror. It said, are you okay?",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "art": "mirror",
+   "reply": "Sorry.|I slept in.",
+   "lines": [
+    {
+     "text": "This morning, my reflection was back, and it had a note for me, too. It said, sorry, I slept in.",
+     "emotion": "surprised"
+    }
+   ]
+  },
+  {
+   "art": "mirror",
+   "first": true,
+   "lines": [
+    {
+     "text": "I laughed. Then I stood really still. And it waved first.",
+     "emotion": "nervous",
+     "pause": 0.3
+    }
+   ]
+  }
+ ]
+}

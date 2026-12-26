@@ -1,0 +1,89 @@
+{
+ "title": "In This Town, You Can Plant Anything",
+ "style": "town",
+ "teller": "narrator",
+ "music_key": 3,
+ "description": "In this town, if you plant something in the ground, it grows.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "planted",
+   "lines": [
+    {
+     "text": "In this town, if you plant something in the ground, it grows. It can be anything.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "planted",
+   "kind": "shoe",
+   "lines": [
+    {
+     "text": "My neighbor planted a shoe. Now she has a shoe tree.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "planted",
+   "kind": "cookie",
+   "lines": [
+    {
+     "text": "So I planted my very last cookie. That was the best week of my life.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "planted",
+   "kind": "paper",
+   "lines": [
+    {
+     "text": "Then somebody planted their homework. Nobody was happy about that.",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "art": "bigtree",
+   "sky": "night",
+   "lines": [
+    {
+     "text": "But last night, I climbed the big hill, and I found the biggest tree I've ever seen.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "bigtree",
+   "sky": "night",
+   "close": true,
+   "lines": [
+    {
+     "text": "It has tiny little houses growing on it. And all of the lights are on.",
+     "emotion": "surprised",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "art": "grown",
+   "sky": "sunset",
+   "seed": 5,
+   "lines": [
+    {
+     "text": "So now I keep looking at our street. And I wonder what somebody planted, to grow us.",
+     "emotion": "nervous",
+     "pause": 0.3
+    }
+   ]
+  }
+ ]
+}
