@@ -1,0 +1,92 @@
+{
+ "title": "In This Town, Nobody Can Be Loud",
+ "style": "town",
+ "teller": "narrator",
+ "music_key": -2,
+ "description": "In this town, nobody is allowed to be loud. Not ever.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "hill",
+   "seed": 4,
+   "lines": [
+    {
+     "text": "In this town, nobody is allowed to be loud. Not ever. Because the big hill is asleep.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "whisper",
+   "seed": 6,
+   "lines": [
+    {
+     "text": "So everybody whispers. Even the dogs whisper.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "mittens",
+   "text": "Shhh.",
+   "lines": [
+    {
+     "text": "At school, we have to clap with mittens on.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "sneeze",
+   "seed": 7,
+   "lines": [
+    {
+     "text": "But yesterday, I got a tickle in my nose. I tried to hold it in. I really, really tried.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "sneeze",
+   "go": true,
+   "seed": 7,
+   "lines": [
+    {
+     "text": "Then I did the biggest sneeze in the whole world. And the ground started to shake.",
+     "emotion": "surprised"
+    }
+   ]
+  },
+  {
+   "art": "hill",
+   "awake": true,
+   "seed": 4,
+   "lines": [
+    {
+     "text": "The hill opened one eye. It looked right at me. And it said, five more minutes.",
+     "emotion": "nervous",
+     "pause": 0.2
+    }
+   ]
+  },
+  {
+   "art": "hill",
+   "last": true,
+   "sky": "pink",
+   "seed": 4,
+   "lines": [
+    {
+     "text": "So everybody went back to whispering. But that was four minutes ago.",
+     "emotion": "nervous",
+     "pause": 0.4
+    }
+   ]
+  }
+ ]
+}
