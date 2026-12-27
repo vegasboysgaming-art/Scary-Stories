@@ -1,0 +1,110 @@
+{
+ "title": "In This Town, the Streetlights Walk You Home",
+ "style": "town",
+ "teller": "narrator",
+ "music_key": -1,
+ "description": "In this town, the streetlights walk you home.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "lampwalk",
+   "sky": "night",
+   "nolamps": true,
+   "seed": 3,
+   "lines": [
+    {
+     "text": "In this town, the streetlights walk you home. Every kid gets their own.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "lampwalk",
+   "close": true,
+   "sky": "night",
+   "nolamps": true,
+   "seed": 5,
+   "lines": [
+    {
+     "text": "Mine is kind of short. And it hums when it's happy.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "lamphome",
+   "sky": "night",
+   "lines": [
+    {
+     "text": "It always waits until I get to my door. Then it blinks two times. That means good night.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "lamppeek",
+   "sky": "night",
+   "lines": [
+    {
+     "text": "But last night, I looked out my window, and my light was still there. And it was shaking.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "lampscared",
+   "sky": "night",
+   "lines": [
+    {
+     "text": "It has to go home all by itself. And my streetlight is afraid of the dark!",
+     "emotion": "surprised"
+    }
+   ]
+  },
+  {
+   "art": "lamphill",
+   "sky": "night",
+   "lines": [
+    {
+     "text": "So I walked it home. It lives way up on the big hill, with its whole family.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "lampwalk",
+   "alone": true,
+   "sky": "night",
+   "nolamps": true,
+   "seed": 8,
+   "lines": [
+    {
+     "text": "But then I was all alone in the dark. So my light walked me home.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "lamphome",
+   "sky": "pink",
+   "tired": true,
+   "lines": [
+    {
+     "text": "So then I had to walk it back.",
+     "emotion": "nervous"
+    },
+    {
+     "text": "We have been doing this for four days.",
+     "emotion": "sad",
+     "pause": 0.4
+    }
+   ]
+  }
+ ]
+}
