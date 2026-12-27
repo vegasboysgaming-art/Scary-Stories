@@ -1,0 +1,86 @@
+{
+ "title": "In This Town, Shadows Get the Night Off",
+ "style": "town",
+ "teller": "narrator",
+ "music_key": -3,
+ "description": "In this town, your shadow gets the night off.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "shadowstreet",
+   "sky": "sunset",
+   "seed": 4,
+   "lines": [
+    {
+     "text": "In this town, your shadow gets the night off. When the sun goes down, it stands up, and it leaves.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "shadowstreet",
+   "late": true,
+   "seed": 6,
+   "lines": [
+    {
+     "text": "In the morning, they all come back. But mine is always late.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "shadowstreet",
+   "follow": true,
+   "sky": "night",
+   "seed": 7,
+   "lines": [
+    {
+     "text": "So last night, I followed it, to see where they go.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "shadowhill",
+   "sky": "night",
+   "lines": [
+    {
+     "text": "They all go to the big hill. And they put on our clothes, and take turns pretending to be us!",
+     "emotion": "surprised"
+    }
+   ]
+  },
+  {
+   "art": "shadowhill",
+   "me": true,
+   "sky": "night",
+   "lines": [
+    {
+     "text": "Mine was really good at it. It had my walk. It had my wave. It even had my hoodie.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "shadowswap",
+   "sky": "pink",
+   "seed": 4,
+   "lines": [
+    {
+     "text": "This morning, my shadow wasn't late. It was already standing up.",
+     "emotion": "neutral"
+    },
+    {
+     "text": "And I was the one on the ground.",
+     "emotion": "nervous"
+    }
+   ]
+  }
+ ]
+}

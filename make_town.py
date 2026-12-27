@@ -1,6 +1,7 @@
 """In This Town episodes: python make_town.py stories/NNN-town-slug.json videos/NNN-town-slug.mp4
 Voices come from series/, the 3D block characters from blocks/. Add --stills PREFIX for one picture per scene."""
 import sys,os,json,re,subprocess,tempfile,shutil
+os.environ.setdefault('OPENBLAS_NUM_THREADS','1')  # threaded BLAS makes the mixing step take minutes
 import numpy as np, soundfile as sf
 here=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,here+'/series')
 from dialogue import say,music
