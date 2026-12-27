@@ -1,0 +1,89 @@
+{
+ "title": "In This Town, Everybody Waits in Line",
+ "style": "town",
+ "teller": "narrator",
+ "music_key": 2,
+ "description": "In this town, everybody waits in line, and nobody knows what it is for.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "queue",
+   "seed": 3,
+   "lines": [
+    {
+     "text": "In this town, everybody waits in line. And nobody knows what the line is for.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "queue",
+   "sky": "night",
+   "seed": 5,
+   "lines": [
+    {
+     "text": "We eat in line. We sleep in line. My teacher even does math in line.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "queue",
+   "dad": true,
+   "seed": 6,
+   "lines": [
+    {
+     "text": "My dad says it's almost our turn. But he says that every single day.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "linewalk",
+   "lines": [
+    {
+     "text": "So yesterday, I walked all the way to the front, to see what we're waiting for.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "linering",
+   "lines": [
+    {
+     "text": "I walked, and I walked. And I ended up right back behind my dad. There is no front. The line is a circle!",
+     "emotion": "surprised"
+    }
+   ]
+  },
+  {
+   "art": "queue",
+   "hush": true,
+   "seed": 6,
+   "lines": [
+    {
+     "text": "So I told everybody. And they all got really, really quiet.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "queue",
+   "dad": true,
+   "sky": "pink",
+   "seed": 6,
+   "lines": [
+    {
+     "text": "Then my dad whispered, we know. We just like being together.",
+     "emotion": "neutral"
+    }
+   ]
+  }
+ ]
+}
