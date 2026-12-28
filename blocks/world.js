@@ -286,3 +286,5 @@ window.shot=n=>{const t=n/D.fps;let i=D.spans.findIndex(x=>t<x.end);if(i<0)i=D.s
   L.forEach((x,j)=>{const y=1420*k+(j-(L.length-1)/2)*fs*1.15;g2.lineWidth=20*k;g2.strokeStyle='#1a1420';g2.strokeText(x,D.w/2,y);g2.fillStyle=cue&&['excited','surprised'].includes(cue.emotion)?'#ffe14a':'#ffffff';g2.fillText(x,D.w/2,y)})}
  return out.toDataURL('image/jpeg',.93).slice(23)};
 window.ready=true;
+// shared with other shows (roast/)
+export{T,S,M,R,box,tex,pic,avatar,world,room,note,dog,put,cam,shade,pick,out};

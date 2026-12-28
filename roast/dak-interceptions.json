@@ -1,0 +1,17 @@
+{
+ "title": "Dak Prescott threw it to the wrong guy... TWICE",
+ "card": "Dak threw it to the|WRONG GUY... twice!",
+ "description": "Dak Prescott, two picks to the same defender, and a general manager Jerry Jones really needs to have a word with.\n\nComedy and commentary. Animated parody, with AI-generated narration. The quoted Jerry line is a joke, not a real quote.\n\n#cowboys #nfl #dakprescott",
+ "tags": ["dallas cowboys", "dak prescott", "jerry jones", "nfl", "football comedy", "shorts"],
+ "scenes": [
+  {"art": "drop", "lines": [{"text": "Dak Prescott drops back, and throws an absolute DIME!", "tone": "hype"}]},
+  {"art": "pick", "lines": [{"text": "Straight to Montaric Brown. Who plays for JACKSONVILLE!", "tone": "rage", "pause": 0.35}]},
+  {"art": "hot", "lines": [{"text": "But then Dak gets hot! Three touchdowns! Cowboys take the lead!", "tone": "hype"}]},
+  {"art": "pick2", "lines": [{"text": "But oh NO!", "tone": "gasp", "pause": 0.4}, {"text": "He throws it to the SAME guy! AGAIN! Bro, are you two dating?!", "tone": "rage"}]},
+  {"art": "money", "lines": [{"text": "Sixty million dollars a year, and this man cannot remember what color shirt his friends are wearing!", "tone": "rage"}]},
+  {"art": "box", "lines": [{"text": "And as expected, Jerry Jones is up in the owner's box, steaming like a baked potato!", "tone": "hype"}]},
+  {"art": "boxyell", "quote": true, "lines": [{"text": "Who gave this guy two hundred and forty million dollars?!", "tone": "jerry", "pause": 0.15}]},
+  {"art": "mirror", "lines": [{"text": "You did, Jerry! You're the general manager, you dusty old goofball!", "tone": "rage", "pause": 0.25}]},
+  {"art": "baby", "lines": [{"text": "The last time this team won a Super Bowl, Dak was two years old!", "tone": "hype"}, {"text": "And he probably threw a pick that day too.", "tone": "deadpan", "pause": 0.4}]}
+ ]
+}

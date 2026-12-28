@@ -1,0 +1,19 @@
+{
+ "locked": true,
+ "note": "The one narrator voice for every roast video. Never change the speaker. New tones may be added; existing ones stay as they are.",
+ "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+ "speaker": "ryan",
+ "language": "English",
+ "temperature": 0.9,
+ "takes": 3,
+ "min_clarity": 0.9,
+ "reference_target": {"typical_pitch_hz": 272, "pitch_range_semitones": 16.1, "bend_per_word_semitones": 4.2, "silence_share": 0.13},
+ "tones": {
+  "hype": "Loud, hyped, telling your friends an insane story you cannot believe. Stretches the key words, voice keeps jumping up and down, sarcastic and confident, punchy comedic rhythm. Not an announcer.",
+  "rage": "Yelling in comic outrage and total disbelief, mocking. Shouts and stretches the key words, voice cracks up very high on the most ridiculous word, then snaps back down. Slapstick timing.",
+  "gasp": "Huge dramatic gasp of shock, voice shoots up high, stretching the last word like a disaster is happening in slow motion.",
+  "jerry": "Ridiculous mocking impression of a furious old man having a tantrum. Extremely high-pitched, squeaky, whiny falsetto, shrieking and cracking on every key word.",
+  "deadpan": "Suddenly completely flat, low and quiet. Bone-dry deadpan mutter, unimpressed, slow, voice dropping at the end."
+ },
+ "target_hz": {"hype": 265, "rage": 290, "gasp": 320, "jerry": 480, "deadpan": 150}
+}
