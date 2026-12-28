@@ -1,0 +1,106 @@
+{
+ "title": "In This Town, Never Crack Your Egg",
+ "style": "town",
+ "teller": "narrator",
+ "music_key": -1,
+ "description": "In this town, everybody carries an egg. And you can never, ever crack it.\n\nIn This Town: every town has one strange rule. Fiction, with AI-generated narration.\n\n#inthistown #storytime #shorts",
+ "tags": [
+  "in this town",
+  "storytime",
+  "pov",
+  "strange town",
+  "shorts"
+ ],
+ "scenes": [
+  {
+   "art": "eggstreet",
+   "seed": 5,
+   "lines": [
+    {
+     "text": "In this town, everybody has to carry an egg. And you can never, ever crack it.",
+     "emotion": "neutral"
+    }
+   ]
+  },
+  {
+   "art": "eggstreet",
+   "big": true,
+   "seed": 7,
+   "lines": [
+    {
+     "text": "The older you get, the bigger it gets. My teacher needs a wheelbarrow.",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "art": "eggroom",
+   "sky": "night",
+   "knock": 3,
+   "lines": [
+    {
+     "text": "Nobody knows what's inside. But last night, I heard a tiny little knock.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "eggroom",
+   "sky": "night",
+   "crack": true,
+   "lines": [
+    {
+     "text": "So I knocked back. And my egg cracked, just a little bit.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "eggtown",
+   "seed": 5,
+   "lines": [
+    {
+     "text": "I looked inside. And there was a whole town in there, with tiny houses, and tiny people.",
+     "emotion": "surprised"
+    }
+   ]
+  },
+  {
+   "art": "eggtown",
+   "boy": true,
+   "seed": 5,
+   "lines": [
+    {
+     "text": "There was even a tiny boy, in a red hoodie. He was holding a cracked egg. And he was looking inside it.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "eggsky",
+   "sky": "pink",
+   "seed": 5,
+   "knock": 3,
+   "deep": true,
+   "lines": [
+    {
+     "text": "Then everything outside got really, really quiet. And I heard another knock.",
+     "emotion": "nervous"
+    }
+   ]
+  },
+  {
+   "art": "eggsky",
+   "crack": true,
+   "sky": "pink",
+   "seed": 5,
+   "lines": [
+    {
+     "text": "But this time, it came from the sky.",
+     "emotion": "surprised",
+     "pause": 0.3
+    }
+   ]
+  }
+ ]
+}
