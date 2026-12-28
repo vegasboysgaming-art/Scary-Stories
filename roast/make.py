@@ -2,7 +2,7 @@
 Narration: narrate.py with the locked voice.json. Pictures: scenes.js. Run with ~/.scary/qvenv/bin/python."""
 import sys,os,json,re,subprocess,tempfile,difflib,shutil
 import numpy as np,soundfile as sf,librosa
-here=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,here); from narrate import best,norm
+here=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,here); from narrate import best,norm,V
 SR,FPS=24000,24; st=json.load(open(sys.argv[1])); tmp=tempfile.mkdtemp(); pos=.12; seg=[]; caps=[]; spans=[]; hits=[]; cues=[]
 def times(text,ws,end):
     """start time of every scripted word, taken from the transcript where the words agree"""
@@ -16,13 +16,16 @@ for s in st['scenes']:
     t0=pos-.1 if spans else 0
     for n,l in enumerate(s['lines']):
         k,p,r=best(l); x,sr=sf.read(p); assert sr==SR; e=np.abs(x)>.015*np.abs(x).max()+.002; nz=np.where(e)[0]; lo=max(0,nz[0]-480); hi=min(len(x),nz[-1]+2400); x=x[lo:hi].copy()
+        up=V['shift_semitones'].get(l['tone'],0); Q=V['tempo'] if l['tone']!='deadpan' else 1 # tighter pace; the squeaky impression is the narrator pitched up
+        if up or Q!=1:
+            sf.write(tmp+'/i.wav',x,SR); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',tmp+'/i.wav','-af',f'rubberband=tempo={Q}:pitch={2**(up/12):.5f}:pitchq=quality:formant=preserved','-ar',str(SR),tmp+'/o.wav'],check=True); x=sf.read(tmp+'/o.wav')[0]
         x[-600:]*=np.linspace(1,0,600); loud=np.sqrt((x[np.abs(x)>.02]**2).mean()); x*=.15/loud*{'deadpan':.72,'jerry':1.0}.get(l['tone'],1)
         pos+=l.get('pause',0 if n==0 else .2); d=len(x)/SR; seg.append((pos,x)); cues.append(dict(start=pos,end=pos+d)); print(f"{pos:5.1f}s take {k} clarity {r['clarity']} {r['hz']}Hz range {r['range']} | {l['text']}",flush=True)
-        W,T=times(l['text'],[(w,max(0,a-lo/SR),b-lo/SR) for w,a,b in r['words']],d); cur=[]
+        W,T=times(l['text'],[(w,max(0,a-lo/SR)/Q,(b-lo/SR)/Q) for w,a,b in r['words']],d); cur=[]
         for i,(w,t) in enumerate(zip(W,T)):
             if w.strip('.,!?').isupper() and len(w.strip('.,!?'))>2: hits.append(pos+t)
             cur.append([w.upper(),pos+t])
-            if re.search(r'[.,!?]$',w) or len(cur)==4 or i==len(W)-1: caps.append(dict(s=cur[0][1],e=pos+(T[i+1] if i+1<len(W) else d+.12),w=cur)); cur=[]
+            if re.search(r'[.,!?]$',w) or (len(cur)>=4 and (i<len(W)-2 or W[-1].strip('.,!?').isupper())) or i==len(W)-1: caps.append(dict(s=cur[0][1],e=pos+(T[i+1] if i+1<len(W) else d+.12),w=cur)); cur=[]
         pos+=d+.13
     spans.append(dict(start=t0,end=pos,scene=s))
 total=pos+1.5; spans[-1]['end']=total
@@ -52,7 +55,7 @@ mix=(v+fx)[:n]+crowd*lvl; mix*=np.minimum(1,np.arange(n)[::-1]/SR/.25); mix=np.t
 N=int(total*FPS); h=SR//FPS; env=np.array([np.sqrt((v[i*h:(i+1)*h]**2).mean()) for i in range(N)]); env=np.clip((env/np.percentile(env[env>.01],90)-.12)*1.1,0,1)
 json.dump(dict(w=1080,h=1920,fps=FPS,spans=spans,cues=cues,caps=caps,hits=hits,card=st['card'],mouth=[round(float(q),2) for q in env]),open(tmp+'/d.json','w'))
 os.environ['PAGE']='roast'; node=['node',here+'/../blocks/render.js',tmp+'/d.json']; print(f'{total:.1f}s',tmp)
-if '--audio' in sys.argv: shutil.copy(tmp+'/a.wav',sys.argv[2]); sys.exit()
+if '--audio' in sys.argv: shutil.copy(tmp+'/a.wav',sys.argv[2]); sf.write(sys.argv[2][:-4]+'.voice.wav',v[:n],SR); sys.exit()
 if '--stills' in sys.argv: subprocess.run(node+[sys.argv[-1],'--stills',','.join(str(int(at(q,k)*FPS)) for q in spans for k in(.35,.85))],check=True); sys.exit()
 P=4; cut=[N*q//P for q in range(P+1)]; ps=[subprocess.Popen(node+[f'{tmp}/{q}.mp4',str(cut[q]),str(cut[q+1])]) for q in range(P)]; assert all([p.wait()==0 for p in ps]),'render failed'
 open(tmp+'/l.txt','w').write(''.join(f"file '{q}.mp4'\n" for q in range(P)))

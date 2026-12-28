@@ -15,5 +15,7 @@
   "jerry": "Ridiculous mocking impression of a furious old man having a tantrum. Extremely high-pitched, squeaky, whiny falsetto, shrieking and cracking on every key word.",
   "deadpan": "Suddenly completely flat, low and quiet. Bone-dry deadpan mutter, unimpressed, slow, voice dropping at the end."
  },
+ "tempo": 1.12,
+ "shift_semitones": {"jerry": 8},
  "target_hz": {"hype": 265, "rage": 290, "gasp": 320, "jerry": 480, "deadpan": 150}
 }
