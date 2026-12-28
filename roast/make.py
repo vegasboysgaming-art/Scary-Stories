@@ -15,11 +15,11 @@ def times(text,ws,end):
 for s in st['scenes']:
     t0=pos-.1 if spans else 0
     for n,l in enumerate(s['lines']):
-        k,p,r=best(l); x,sr=sf.read(p); assert sr==SR; e=np.abs(x)>.015*np.abs(x).max()+.002; nz=np.where(e)[0]; lo=max(0,nz[0]-480); hi=min(len(x),nz[-1]+2400); x=x[lo:hi].copy()
+        k,p,r=best(l); x,sr=sf.read(p); assert sr==SR; e=np.abs(x)>.015*np.abs(x).max()+.002; nz=np.where(e)[0]; w=240; en=np.sqrt((x[:len(x)//w*w].reshape(-1,w)**2).mean(1)); lo=max(0,int(np.argmax(en>.12*en.max()))*w-1200); hi=min(len(x),nz[-1]+2400,int((r['words'][-1][2]+.4)*SR)); x=x[lo:hi].copy()
         up=V['shift_semitones'].get(l['tone'],0); Q=V['tempo'] if l['tone']!='deadpan' else 1 # tighter pace; the squeaky impression is the narrator pitched up
         if up or Q!=1:
             sf.write(tmp+'/i.wav',x,SR); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',tmp+'/i.wav','-af',f'rubberband=tempo={Q}:pitch={2**(up/12):.5f}:pitchq=quality:formant=preserved','-ar',str(SR),tmp+'/o.wav'],check=True); x=sf.read(tmp+'/o.wav')[0]
-        x[-600:]*=np.linspace(1,0,600); loud=np.sqrt((x[np.abs(x)>.02]**2).mean()); x*=.15/loud*{'deadpan':.72,'jerry':1.0}.get(l['tone'],1)
+        x[-600:]*=np.linspace(1,0,600); x[:240]*=np.linspace(0,1,240); loud=np.sqrt((x[np.abs(x)>.02]**2).mean()); x*=.15/loud*{'deadpan':.72,'jerry':1.0}.get(l['tone'],1)
         pos+=l.get('pause',0 if n==0 else .2); d=len(x)/SR; seg.append((pos,x)); cues.append(dict(start=pos,end=pos+d)); print(f"{pos:5.1f}s take {k} clarity {r['clarity']} {r['hz']}Hz range {r['range']} | {l['text']}",flush=True)
         W,T=times(l['text'],[(w,max(0,a-lo/SR)/Q,(b-lo/SR)/Q) for w,a,b in r['words']],d); cur=[]
         for i,(w,t) in enumerate(zip(W,T)):
