@@ -40,6 +40,8 @@ interface Plan {
 
 function plan(prompt: string, facts: { system: string; turns: number; files: string[]; tools: string[]; afterTool: boolean }): Plan {
   const p = prompt.toLowerCase();
+  const written = writing(prompt, facts.system);
+  if (written) return { text: written, delay: 0 };
   if (p.includes("<message>")) return { text: "Test chat title", delay: 0 };
   if (p.includes("<transcript>")) return { text: "SUMMARY: the user said their code word is marmalade.", delay: 0 };
   if (facts.afterTool) return { text: "Done with the tool.", delay: 5 };
@@ -53,6 +55,50 @@ function plan(prompt: string, facts: { system: string; turns: number; files: str
   if (facts.files.length) return { text: `FILES[${facts.files.join("; ")}]`, delay: 5 };
   if (p.includes("slowly")) return { text: Array.from({ length: 400 }, (_, i) => `word${i}`).join(" "), delay: 40, thinking: "Taking it slowly." };
   return { text: SAMPLE, delay: 12, thinking: "Working out a short answer." };
+}
+
+/** Answers for the writing tools, recognised by their instructions. */
+function writing(prompt: string, system: string): string | null {
+  const seconds = Number(/about (\d+) seconds/.exec(system)?.[1] ?? 30);
+  if (system.startsWith("You are a film writer")) {
+    if (prompt.includes("please refuse")) return null;
+    return `Here you go:\n${JSON.stringify({
+      title: "The Bakery Door", logline: "Two friends find a door that wasn't there.", script: "INT. BAKERY. MAYA: Did you hear that? THEO: Hear what?", look: "Warm morning light, soft shadows.", music: "Soft piano, slow strings.",
+      characters: [
+        { name: "Maya", appearance: "a woman of about thirty with short dark curly hair, brown eyes and a green apron", personality: "curious", category: "female" },
+        { name: "Theo", appearance: "a tall man of about forty with a grey beard and a blue jumper", personality: "cautious", category: "male" },
+      ],
+      narrator: { category: "narrator" }, places: [{ name: "Bakery", description: "a small bakery at dawn with wooden shelves" }, { name: "Alley", description: "a narrow brick alley behind the bakery" }],
+    })}`;
+  }
+  if (system.startsWith("You are a director")) {
+    const n = Math.max(2, Math.round(seconds / 6));
+    return JSON.stringify({
+      scenes: Array.from({ length: n }, (_, i) => ({
+        title: `Shot ${i + 1}`, seconds: 6, characters: i % 3 === 2 ? ["Maya", "Theo"] : [i % 2 ? "Theo" : "Maya"], place: i % 4 === 3 ? "Alley" : "Bakery", positions: "Maya on the left, Theo on the right", shot: i ? "Close-up" : "Wide shot", move: "slow push in",
+        action: "They look at the old door and then at each other.", expressions: "wide eyes", lighting: "warm window light", sounds: i % 2 ? "quiet bakery, a clock ticking" : "", next: i === n - 2 ? "dissolve" : "cut",
+        lines: i === 0 ? [{ speaker: "narrator", text: "It started with a door.", emotion: "calm", pause: 0.4 }] : [{ speaker: i % 2 ? "Theo" : "Maya", text: i % 2 ? "That door was never there before." : "Then who opened it?", emotion: "nervous", pause: 0.3 }],
+      })),
+    });
+  }
+  if (system.startsWith("You turn a script into a recording plan")) {
+    return JSON.stringify({
+      characters: [{ name: "Narrator", narrator: true, about: "tells the story", category: "young" }, { name: "Sam", narrator: false, about: "a nervous boy", category: "young" }, { name: "Mr Hill", narrator: false, about: "a stern old man", category: "older" }],
+      lines: [
+        { speaker: "Narrator", text: "Sam knew the rule about the gate.", emotion: "", pause: 0.5, sound: "" }, { speaker: "Sam", text: "I only looked at it.", emotion: "nervous", pause: 0.3, sound: "a gate creaking" },
+        { speaker: "Mr Hill", text: "Looking is how it starts.", emotion: "serious", pause: 0.8, sound: "" },
+      ],
+    });
+  }
+  if (system.startsWith("You write scripts for narrated videos")) return "NARRATOR: Sam knew the rule about the gate.\nSAM (nervous): I only looked at it.\n[SOUND: a gate creaking]\nMR HILL: Looking is how it starts.";
+  if (system.startsWith("You improve prompts")) return "A lighthouse at dusk in heavy rain, warm lamp light on wet stone, low wide angle, film grain.";
+  if (system.startsWith("You are the coding partner")) {
+    return system.includes("Roblox")
+      ? "Here is a coin script.\n```luau path=src/server/Coins.server.luau\nlocal Players = game:GetService(\"Players\")\nPlayers.PlayerAdded:Connect(function(player)\n\tprint(player.Name)\nend)\n```\nPut it in ServerScriptService."
+      : "I made a counter.\n```html path=index.html\n<!doctype html><title>Counter</title><button id=\"b\">Clicked 0</button><script src=\"app.js\"></script>\n```\n```js path=app.js\nlet n = 0;\nconst b = document.getElementById('b');\nb.onclick = () => { b.textContent = 'Clicked ' + ++n; };\n```\nClick the button to check it.";
+  }
+  if (system.startsWith("You help write and edit a document")) return "# A better title\n\nThis is the **new** text.\n\n- one\n- two";
+  return null;
 }
 
 class Invalid extends Error {

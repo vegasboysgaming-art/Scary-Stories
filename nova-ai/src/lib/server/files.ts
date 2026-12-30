@@ -27,7 +27,7 @@ export async function parseFile(bytes: Uint8Array, name: string): Promise<Parsed
     return { kind: "image", mime: image, text: null, pages: null };
   }
   if (startsWith(bytes, [0x25, 0x50, 0x44, 0x46])) return parsePdf(bytes, name);
-  if (startsWith(bytes, [0x50, 0x4b, 0x03, 0x04])) return parseDocx(bytes, name);
+  if (startsWith(bytes, [0x50, 0x4b, 0x03, 0x04])) return Buffer.from(bytes).includes("xl/workbook.xml") ? parseXlsx(bytes, name) : parseDocx(bytes, name);
   return parseText(bytes, name);
 }
 
@@ -58,7 +58,7 @@ async function parseDocx(bytes: Uint8Array, name: string): Promise<ParsedFile> {
   const buffer = Buffer.from(bytes);
   if (unzippedSize(buffer) > MAX_UNZIPPED) throw new ApiError(413, `${name} is too large once unpacked.`);
   if (!buffer.includes("word/document.xml")) {
-    throw new ApiError(415, `${name} isn't a supported type. Use images, PDF, Word (.docx) or text files.`);
+    throw new ApiError(415, `${name} isn't a supported type. Use images, PDF, Word (.docx), Excel (.xlsx) or text files.`);
   }
   try {
     const mammoth = (await import("mammoth")).default;
@@ -74,13 +74,33 @@ async function parseDocx(bytes: Uint8Array, name: string): Promise<ParsedFile> {
   }
 }
 
+export const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+/** Each sheet as CSV, which models read well and people can check. */
+async function parseXlsx(bytes: Uint8Array, name: string): Promise<ParsedFile> {
+  const buffer = Buffer.from(bytes);
+  if (unzippedSize(buffer) > MAX_UNZIPPED) throw new ApiError(413, `${name} is too large once unpacked.`);
+  try {
+    const { default: readSheets } = await import("read-excel-file/node");
+    const sheets = await readSheets(buffer);
+    const cell = (v: unknown) => {
+      const text = v === null || v === undefined ? "" : v instanceof Date ? v.toISOString().slice(0, 10) : String(v);
+      return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    };
+    const text = sheets.map((s) => `${sheets.length > 1 ? `# Sheet: ${s.sheet}\n` : ""}${s.data.map((row) => row.map(cell).join(",")).join("\n")}`).join("\n\n");
+    return { kind: "text", mime: XLSX, text: clip(text), pages: null };
+  } catch {
+    throw new ApiError(422, `${name} couldn't be read. The spreadsheet may be damaged.`);
+  }
+}
+
 function parseText(bytes: Uint8Array, name: string): ParsedFile {
   try {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     if (text.includes("\u0000")) throw new Error("binary");
     return { kind: "text", mime: "text/plain", text: clip(text), pages: null };
   } catch {
-    throw new ApiError(415, `${name} isn't a supported type. Use images, PDF, Word (.docx) or text files.`);
+    throw new ApiError(415, `${name} isn't a supported type. Use images, PDF, Word (.docx), Excel (.xlsx) or text files.`);
   }
 }
 

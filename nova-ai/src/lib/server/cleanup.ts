@@ -23,8 +23,23 @@ export async function deleteAccount(userId: string) {
   const db = adminClient();
   await closeBilling(userId);
   await deleteAttachments(userId);
+  await deleteFolder("creations", userId);
   const { data: strays } = await db.storage.from(BUCKET).list(userId, { limit: 1000 });
   if (strays?.length) await db.storage.from(BUCKET).remove(strays.map((f) => `${userId}/${f.name}`));
   const { error } = await db.auth.admin.deleteUser(userId);
   if (error) throw new Error(`Auth: ${error.message}`);
+}
+
+async function deleteFolder(bucket: string, folder: string) {
+  const storage = adminClient().storage.from(bucket);
+  for (;;) {
+    const { data, error } = await storage.list(folder, { limit: 500 });
+    if (error) throw new Error(`Storage: ${error.message}`);
+    // Folders have no id. Go into them first; they vanish once empty.
+    const files = data.filter((f) => f.id);
+    for (const f of data) if (!f.id) await deleteFolder(bucket, `${folder}/${f.name}`);
+    if (!files.length) return;
+    const removed = await storage.remove(files.map((f) => `${folder}/${f.name}`));
+    if (removed.error) throw new Error(`Storage: ${removed.error.message}`);
+  }
 }

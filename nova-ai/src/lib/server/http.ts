@@ -10,6 +10,8 @@ export class ApiError extends Error {
     message: string,
     /** Lets the browser react to a particular problem. */
     public code?: string,
+    /** What the upgrade screen shows. */
+    public detail?: Record<string, unknown>,
   ) {
     super(message);
   }
@@ -48,7 +50,7 @@ export function route<P = Record<string, never>>(source: string, handler: Handle
       return await handler(request, context);
     } catch (error) {
       if (error instanceof ApiError) {
-        return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
+        return NextResponse.json({ error: error.message, code: error.code, detail: error.detail }, { status: error.status });
       }
       if (error instanceof z.ZodError) {
         const issue = error.issues[0];

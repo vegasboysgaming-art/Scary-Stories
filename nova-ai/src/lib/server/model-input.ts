@@ -17,5 +17,6 @@ export const ModelInput = z.object({
   output_price: price,
   cache_read_price: price,
   cache_write_price: price,
+  min_rank: z.number().int().min(0).max(9),
   sort_order: z.number().int().min(0).max(10_000),
 });

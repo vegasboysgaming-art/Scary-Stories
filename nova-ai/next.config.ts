@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["unpdf", "mammoth"],
+  serverExternalPackages: ["unpdf", "mammoth", "ffmpeg-static"],
+  // Rendering needs the ffmpeg program and the subtitle font, which aren't imported by any code.
+  outputFileTracingIncludes: { "/api/**": ["./node_modules/ffmpeg-static/ffmpeg", "./assets/fonts/*"] },
   turbopack: {
     root: __dirname,
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },

@@ -13,14 +13,15 @@ export const GET = route("export", async () => {
       if (page.length < 1000) return rows;
     }
   };
-  const [conversations, messages, memories, files] = await Promise.all([
+  const [conversations, messages, memories, files, creations] = await Promise.all([
     all("conversations", "id, title, pinned, created_at, updated_at", "created_at"),
     all("messages", "id, conversation_id, parent_id, role, content, thinking, attachments, sources, model_name, status, created_at", "created_at"),
     all("memories", "id, content, status, created_at", "created_at"),
     all("attachments", "id, name, mime, size, created_at", "created_at"),
+    all("creations", "id, kind, tool, title, prompt, model_name, params, content, mime, bytes, created_at", "created_at"),
   ]);
   const { role: _role, status: _status, ...own } = profile;
-  return new Response(JSON.stringify({ exported_at: new Date(), profile: own, conversations, messages, memories, files }, null, 2), {
+  return new Response(JSON.stringify({ exported_at: new Date(), profile: own, conversations, messages, memories, files, creations }, null, 2), {
     headers: {
       "Content-Type": "application/json",
       "Content-Disposition": `attachment; filename="export-${new Date().toISOString().slice(0, 10)}.json"`,

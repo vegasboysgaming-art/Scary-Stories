@@ -7,8 +7,10 @@ import { supportsWebSearch } from "@/lib/ai/registry";
 import { emptyUsage, type ToolDefinition, type ToolOutcome, type Usage } from "@/lib/ai/types";
 import { searchWeb, webSearchTool } from "@/lib/ai/web-search";
 import { adminClient } from "@/lib/supabase/admin";
+import { fullDate } from "@/lib/format";
+import { RANK_NAMES } from "@/lib/plans";
 import { pathTo } from "@/lib/tree";
-import type { AppSettings, Effort, Memory, Message, MessageStatus, ModelRow, Profile, Source, StreamEvent } from "@/lib/types";
+import type { AppSettings, Effort, Memory, Message, MessageStatus, ModelRow, PlanStatus, Profile, Source, StreamEvent } from "@/lib/types";
 import { getPlan } from "./billing";
 import { buildTurns, estimateTokens, type SavedSummary } from "./context";
 import { ApiError, logError, must } from "./http";
@@ -42,7 +44,7 @@ export async function recordUsage(entry: {
   userId: string;
   conversationId?: string;
   model: Pick<ModelRow, "provider" | "model_id">;
-  kind: "chat" | "title" | "summary" | "transcription" | "test";
+  kind: ReplyKind | "title" | "summary" | "transcription" | "test";
   usage: Usage;
   cost: number;
   status?: string;
@@ -97,33 +99,61 @@ export async function checkLimits(profile: Profile, settings: AppSettings) {
   }
 }
 
-/** The most a single free reply may write or read, whatever the model allows. */
-const FREE_MAX_OUTPUT = 16_000;
+/** Free replies read a shorter history, whatever the model allows. */
 const FREE_MAX_CONTEXT = 100_000;
 
-/** Checks the person's allowance and holds it for one reply. A reply that crosses the limit may finish. */
-async function claimReply(profile: Profile): Promise<"free" | "pro"> {
-  if (profile.role === "admin") return "pro";
-  const outcome = must(await adminClient().rpc("claim_reply", { p_user: profile.id })) as "free" | "pro" | "spent" | "busy";
-  if (outcome === "busy") throw new ApiError(409, "Wait for your current reply to finish, or stop it first.");
-  if (outcome === "spent") {
-    const { plan } = await getPlan(profile);
-    throw new ApiError(
-      402,
-      plan === "pro" ? "You've used this period's Pro allowance. It refills on your next billing date." : "You've used your free allowance. Get Pro to keep creating.",
-      "allowance",
-    );
-  }
-  return outcome;
+export type ReplyKind = "chat" | "code" | "research" | "document" | "storyboard" | "script" | "prompt";
+
+export interface Hold {
+  id: string;
+  plan: PlanStatus;
 }
 
-async function settleFreeReply(profile: Profile, tokens: number) {
-  const { error } = await adminClient().rpc("settle_free_reply", { p_user: profile.id, p_tokens: Math.round(tokens) });
-  if (error) await logError("allowance", new Error(error.message), { userId: profile.id });
+/** Checks there are credits left and holds one for a reply. The rest is charged from what the reply really cost. */
+export async function holdReply(profile: Profile, kind: ReplyKind): Promise<Hold> {
+  const plan = await getPlan(profile);
+  const [hold] = must(
+    await adminClient().rpc("hold_credits", { p_user: profile.id, p_kind: kind, p_amount: 1, p_count: 1, p_unlimited: profile.role === "admin", p_reply: true }),
+  ) as { outcome: "ok" | "short" | "busy"; ids: string[] }[];
+  if (hold.outcome === "busy") throw new ApiError(409, "Wait for your current reply to finish, or stop it first.");
+  if (hold.outcome === "short") throw outOfCredits(plan);
+  return { id: hold.ids[0], plan };
+}
+
+export const outOfCredits = (plan: PlanStatus) =>
+  new ApiError(402, `You've used your ${plan.plan_name} credits. They refill on ${fullDate(plan.period_end)}, or you can choose a bigger plan.`, "credits");
+
+export async function settleCredits(id: string, credits: number, userId: string) {
+  const { error } = await adminClient().rpc("settle_credits", { p_charge: id, p_amount: Math.round(credits) });
+  if (error) await logError("credits", new Error(error.message), { userId });
+}
+
+/** Text is charged by what it cost the site, so cheap models use few credits and premium ones more. */
+export const creditsForCost = (cost: number, outputTokens: number, settings: AppSettings) =>
+  outputTokens === 0 && cost === 0 ? 0 : Math.max(1, Math.ceil(Number((cost * settings.credits_per_usd).toFixed(6))));
+
+/** Trims a model to what the plan includes. */
+export const withinPlan = (model: ModelRow, plan: PlanStatus): ModelRow => ({
+  ...model,
+  max_output_tokens: Math.min(model.max_output_tokens, plan.max_output ?? Infinity),
+  context_window: plan.rank === 0 ? Math.min(model.context_window, FREE_MAX_CONTEXT) : model.context_window,
+});
+
+/** The person's choice if their plan has it, or the best model it does have. */
+export function chooseModel(models: ModelRow[], rank: number, wanted: string | null, ...defaults: (string | null | undefined)[]): ModelRow {
+  const asked = wanted ? models.find((m) => m.id === wanted) : undefined;
+  if (wanted && !asked) throw new ApiError(400, "That model is no longer available. Pick another one.");
+  if (asked && asked.min_rank > rank) {
+    throw new ApiError(402, `${asked.display_name} comes with ${RANK_NAMES[asked.min_rank] ?? "a higher plan"}. Pick another model, or upgrade to use it.`, "upgrade");
+  }
+  const open = models.filter((m) => m.min_rank <= rank);
+  const model = asked ?? defaults.map((id) => open.find((m) => m.id === id)).find(Boolean) ?? [...open].sort((a, b) => b.min_rank - a.min_rank || a.sort_order - b.sort_order)[0];
+  if (!model) throw new ApiError(402, "None of the models that are set up right now come with your plan.", "upgrade");
+  return model;
 }
 
 export interface PreparedChat {
-  plan: "free" | "pro";
+  hold: Hold;
   input: ChatInput;
   profile: Profile;
   settings: AppSettings;
@@ -138,25 +168,19 @@ export interface PreparedChat {
 
 /** Validates the request and stores the user's message. Anything wrong here is a normal HTTP error. */
 export async function prepareChat(supabase: SupabaseClient, profile: Profile, input: ChatInput): Promise<PreparedChat> {
-  const chat = await pickModel(profile, input);
+  const chat = await pickModel(profile, input, (await getPlan(profile)).rank);
   await checkLimits(profile, chat.settings);
-  const plan = await claimReply(profile);
-  if (plan === "free") {
-    chat.model = {
-      ...chat.model,
-      max_output_tokens: Math.min(chat.model.max_output_tokens, FREE_MAX_OUTPUT),
-      context_window: Math.min(chat.model.context_window, FREE_MAX_CONTEXT),
-    };
-  }
+  const hold = await holdReply(profile, "chat");
+  chat.model = withinPlan(chat.model, hold.plan);
   try {
-    return await storeMessage(supabase, profile, input, { ...chat, plan });
+    return await storeMessage(supabase, profile, input, { ...chat, hold });
   } catch (error) {
-    if (plan === "free") await settleFreeReply(profile, 0);
+    await settleCredits(hold.id, 0, profile.id);
     throw error;
   }
 }
 
-async function pickModel(profile: Profile, input: ChatInput) {
+async function pickModel(profile: Profile, input: ChatInput, rank: number) {
   const [settings, models] = await Promise.all([getSettings(), getUsableModels()]);
   if (!models.length) {
     throw new ApiError(
@@ -166,18 +190,15 @@ async function pickModel(profile: Profile, input: ChatInput) {
         : "The assistant isn't set up yet. Please check back soon.",
     );
   }
-  const pick = (id: string | null) => (id ? models.find((m) => m.id === id) : undefined);
-  const fallback = pick(profile.default_model_id) ?? pick(settings.default_model_id) ?? models[0];
-  if (input.modelId && !pick(input.modelId)) throw new ApiError(400, "That model is no longer available. Pick another one.");
-  const model = pick(input.modelId) ?? fallback;
-  return { settings, model, utilityModel: pick(settings.utility_model_id) ?? model };
+  const model = chooseModel(models, rank, input.modelId, profile.default_model_id, settings.default_model_id);
+  return { settings, model, utilityModel: models.find((m) => m.id === settings.utility_model_id) ?? model };
 }
 
 async function storeMessage(
   supabase: SupabaseClient,
   profile: Profile,
   input: ChatInput,
-  { settings, model, utilityModel, plan }: Pick<PreparedChat, "settings" | "model" | "utilityModel" | "plan">,
+  { settings, model, utilityModel, hold }: Pick<PreparedChat, "settings" | "model" | "utilityModel" | "hold">,
 ): Promise<PreparedChat> {
   const { data: existing } = await supabase
     .from("conversations")
@@ -262,7 +283,7 @@ async function storeMessage(
     settings,
     model,
     utilityModel,
-    plan,
+    hold,
     path: pathTo(all, parentId),
     summary: existing?.summary && existing.summary_upto_id ? { text: existing.summary, uptoId: existing.summary_upto_id } : null,
     titleFrom,
@@ -446,12 +467,13 @@ export async function runChat(chat: PreparedChat, signal: AbortSignal, send: (ev
     firstTokenMs,
   });
 
-  if (chat.plan === "free") await settleFreeReply(profile, usage.outputTokens);
+  const credits = creditsForCost(costOf(model, usage), usage.outputTokens, settings);
+  await settleCredits(chat.hold.id, credits, profile.id);
   const plan = await getPlan(profile).catch(() => undefined);
 
   if (errorText) send({ type: "error", message: errorText });
   await title;
-  send({ type: "done", status, note, plan });
+  send({ type: "done", status, note, plan, credits });
 }
 
 async function makeTitle(chat: PreparedChat, signal: AbortSignal, send: (event: StreamEvent) => void) {

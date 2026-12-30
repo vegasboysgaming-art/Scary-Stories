@@ -43,6 +43,8 @@ export async function uploadFile(file: File, userId: string): Promise<Attachment
     type = "application/pdf";
   } else if (/\.docx$/i.test(file.name)) {
     type = DOCX;
+  } else if (/\.xlsx$/i.test(file.name)) {
+    type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   }
   const id = newId();
   const { error } = await createClient()
