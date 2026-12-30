@@ -318,6 +318,18 @@ export async function startFilm(film: FilmRow, profile: Profile) {
   await update(film.id, { status: "making", error: null, attempts });
 }
 
+/** Finishes a film in another size, keeping every scene, voice and sound. Checks everything before the old version goes. */
+export async function upscaleFilm(film: FilmRow, profile: Profile, output: FilmSettings["output"]) {
+  if (film.status !== "ready" || !film.story) throw new ApiError(409, "Finish the film first.");
+  const settings = { ...film.settings, output };
+  const { plan, options, methods, missing, pieces } = await filmPlan({ ...film, settings }, profile);
+  if (!methods) throw new ApiError(503, `Films need ${missing.join(" and ")} to be connected first.`, "setup");
+  checkOutput(output, methods, plan.rank, options);
+  const need = pieces.filter((p) => p.stage === "upscale").reduce((n, p) => n + p.credits, 0);
+  if (need > filmCredits(plan)) throw new ApiError(402, `Upscaling this film needs about ${need} credits and you have ${filmCredits(plan)}.`, "credits");
+  await startFilm(await saveStory(film, profile, film.story, settings), profile);
+}
+
 /** Makes one piece again, and whatever was built from it. */
 export async function redoPart(film: FilmRow, profile: Profile, part: string) {
   const { pieces } = await filmPlan(film, profile);

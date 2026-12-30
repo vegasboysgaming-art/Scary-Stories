@@ -11,6 +11,7 @@ import { python } from "@codemirror/lang-python";
 import { sql } from "@codemirror/lang-sql";
 import { StreamLanguage } from "@codemirror/language";
 import { oneDark } from "@codemirror/theme-one-dark";
+import { Prec } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import { useMemo, useSyncExternalStore } from "react";
@@ -23,7 +24,8 @@ const language = (path: string) => {
   if (/^(c|h|cc|cpp|hpp|cs)$/.test(ext)) return cpp();
   return { html: html(), css: css(), json: json(), md: markdown(), py: python(), sql: sql(), java: java() }[ext] ?? null;
 };
-const base = EditorView.theme({ "&": { height: "100%", fontSize: "13.5px", background: "transparent" }, ".cm-scroller": { fontFamily: "var(--font-mono, ui-monospace, monospace)" }, ".cm-gutters": { background: "transparent", border: "none" } });
+// Ahead of the colour theme, which has a background of its own.
+const base = Prec.highest(EditorView.theme({ "&": { height: "100%", fontSize: "13.5px", backgroundColor: "transparent" }, ".cm-scroller": { fontFamily: "var(--font-mono, ui-monospace, monospace)" }, ".cm-gutters": { backgroundColor: "transparent", border: "none" } }));
 
 const watch = (change: () => void) => {
   const observer = new MutationObserver(change);

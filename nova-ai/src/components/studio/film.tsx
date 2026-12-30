@@ -1,13 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import { ArrowLeft, Check, Clapperboard, Download, Film, LoaderCircle, Pause, Plus, RefreshCw, Scissors, Trash2, Users } from "lucide-react";
+import { ArrowLeft, Check, Clapperboard, Download, Film, LoaderCircle, Pause, Plus, RefreshCw, Scissors, Sparkles, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, buttonClass, ConfirmDialog, Dialog, Field, IconButton, Loading, Menu, Switch } from "@/components/ui";
 import { api } from "@/lib/api";
 import { downloadUrl, mediaUrl, useAutosave } from "@/lib/creations";
-import { FILM_STYLES, NARRATOR, speechSeconds, STAGES, type FilmSettings, type Scene, type Stage, type Story } from "@/lib/film";
+import { FILM_STYLES, heightOf, NARRATOR, speechSeconds, STAGES, type FilmSettings, type Scene, type Stage, type Story } from "@/lib/film";
 import { FRAME, qualityName } from "@/lib/timeline";
 import type { Creation, PlanStatus } from "@/lib/types";
 import { EMOTIONS, type VoiceChoice } from "@/lib/voices";
@@ -95,6 +95,8 @@ function Ready({ view, act, take }: { view: View; act: (b: Record<string, unknow
   /** Goes up when the server changes the story itself, so the storyboard starts again from its copy. */
   const [version, setVersion] = useState(0);
   const final = best(parts, "final");
+  const top = view.outputs.at(-1);
+  const bigger = final && film.status === "ready" && top && heightOf(top) > Math.min(final.width!, final.height!) + 8 ? top : null;
   const shown = final ?? best(parts, "cut", "preview");
   const run = async (name: string, body: Record<string, unknown>) => {
     setBusy(name);
@@ -136,6 +138,15 @@ function Ready({ view, act, take }: { view: View; act: (b: Record<string, unknow
         </div>
         {shown && !final && <p className="mt-2 text-sm text-ink-2">{shown.part === "preview" ? "First pass, before voices, sound and finishing." : "Assembled, before finishing."} {shown.width && `${qualityName(shown.width, shown.height!)}, ${shown.width} × ${shown.height}.`}</p>}
         {final && <p className="mt-2 text-sm text-ink-2">Finished in {qualityName(final.width!, final.height!)} ({final.width} × {final.height}), {clock(final.duration)}.</p>}
+        {bigger && (
+          <Card className="mt-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="font-medium">Happy with it?</p>
+              <p className="text-sm text-ink-2">The scenes, voices and lip sync stay exactly as they are. Only the picture gets sharper.</p>
+            </div>
+            <Button busy={busy === "upscale"} onClick={async () => { await run("upscale", { action: "upscale", output: bigger }); setVersion((v) => v + 1); }}><Sparkles size={16} /> Upscale to {bigger}</Button>
+          </Card>
+        )}
 
         {film.error && (
           <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ember/40 bg-ember-soft px-4 py-3">

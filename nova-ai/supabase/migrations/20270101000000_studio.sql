@@ -27,9 +27,9 @@ create table public.plans (
 );
 insert into public.plans (id, name, description, rank, session_credits, week_credits, credits, storage_mb, features, max_batch, max_parallel, priority, max_output) values
   ('free', 'Free', 'Try every kind of tool with economical models', 0, null, null, 150, 500, '{}', 1, 2, 0, 8000),
-  ('pro', 'Pro', 'Better models, sharper results and more to work with', 1, 300, 600, null, 10000,
+  ('pro', 'Pro', 'Better models, sharper results and more to work with', 1, 500, 1000, null, 10000,
     '{image_edit,image_to_video,audio_clean,sound_effects,music,video_enhance}', 2, 6, 10, 16000),
-  ('creator', 'Creator', 'Professional models and controls for people who publish', 2, 1200, 2500, null, 50000,
+  ('creator', 'Creator', 'Professional models and controls for people who publish', 2, 2500, 5000, null, 50000,
     '{image_edit,image_to_video,audio_clean,sound_effects,music,image_enhance,character_video,motion,video_edit,emotions,characters,story_voices,video_enhance}',
     4, 10, 20, 32000),
   ('ultra', 'Ultra', 'The best models and highest settings the providers offer', 3, 5000, 12000, null, 200000,

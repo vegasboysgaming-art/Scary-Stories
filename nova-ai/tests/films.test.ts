@@ -97,6 +97,26 @@ describe.skipIf(!local).concurrent("films", () => {
     for (const fresh of ["scene:s2", "shot:s2", "cut", "upscale:1", "final"]) expect(after.get(fresh)).not.toBe(before.get(fresh));
   }, 110_000);
 
+  it("adds the higher quality afterwards, without making the scenes or voices again", async () => {
+    const profile = await person("ultra");
+    const film = await write(profile, { seconds: 15, output: "480p", music: false, sounds: false });
+    await films.startFilm(film, profile);
+    const done = await finish(film.id);
+    const before = await parts(film.id);
+    // The voices and lip sync are already in the 480p film.
+    expect(before.some((p) => p.part.startsWith("lips:"))).toBe(true);
+    expect(Math.min(...["width", "height"].map((k) => before.find((p) => p.part === "final")![k as "width"]))).toBeLessThan(500);
+    const free = await person(null);
+    await expect(films.upscaleFilm(done, free, "4K")).rejects.toMatchObject({ status: 402 });
+    expect((await films.getFilm(film.id)).status).toBe("ready");
+    await films.upscaleFilm(done, profile, "4K");
+    expect((await finish(film.id)).status).toBe("ready");
+    const after = await parts(film.id);
+    const kept = (list: typeof after) => list.filter((p) => !/^(upscale|final)/.test(p.part)).map((p) => p.id).sort();
+    expect(kept(after)).toEqual(kept(before));
+    expect(after.find((p) => p.part === "final")).toMatchObject({ width: 3840, height: 2160 });
+  }, 110_000);
+
   it("keeps a voice the same in every line, and only lip-syncs on-screen speech", async () => {
     const profile = await person("creator");
     const film = await write(profile, { seconds: 15, output: "480p", music: false, sounds: false });

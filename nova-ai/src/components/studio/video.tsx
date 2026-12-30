@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, Scissors, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Field, Switch } from "@/components/ui";
 import { api, messageOf } from "@/lib/api";
 import { mediaUrl, useCreation, useCreations, useGenerate } from "@/lib/creations";
@@ -61,6 +61,7 @@ function FilmMaker() {
   const { cast } = useCast();
   const [idea, setIdea] = useState("");
   const [seriesId, setSeries] = useState("");
+  const topped = useRef(false);
   const [s, setS] = useState<FilmSettings>({ seconds: plan.rank ? 90 : 15, aspect: "16:9", style: "cinematic", output: "480p", fps: 24, music: true, sounds: true, subtitles: false, pause: false });
   const [offer, setOffer] = useState<Offer | null>(null);
   const [films, setFilms] = useState<FilmCard[] | null>(null);
@@ -85,15 +86,17 @@ function FilmMaker() {
         if (old) return;
         setOffer(r.offer);
         setError("");
-        // Start at the best finish the plan has.
-        if (r.offer.ready && !r.offer.outputs.includes(JSON.parse(key).output)) change({ output: r.offer.outputs.at(-1) as FilmSettings["output"] });
+        const first = plan.owner && !topped.current;
+        if (r.offer.ready) topped.current = true;
+        // The owner starts at the best size there is. Everyone else starts at the lightest.
+        if (r.offer.ready && (first || !r.offer.outputs.includes(JSON.parse(key).output))) change({ output: r.offer.outputs.at(-1) as FilmSettings["output"] });
       },
       (e) => !old && setError(messageOf(e)),
     );
     return () => {
       old = true;
     };
-  }, [key]);
+  }, [key, plan.owner]);
   const left = filmCredits(plan);
   const short = offer?.ready && offer.credits > left;
   const start = async () => {

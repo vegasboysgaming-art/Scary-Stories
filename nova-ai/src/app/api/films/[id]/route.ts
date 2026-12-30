@@ -5,7 +5,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { qualityName } from "@/lib/timeline";
 import { requireUser } from "@/lib/server/auth";
 import { checkLimits } from "@/lib/server/chat";
-import { advanceFilm, discard, filmView, getFilm, nudgeFilm, redoPart, saveStory, startFilm, writeFilm } from "@/lib/server/films";
+import { advanceFilm, discard, filmView, getFilm, nudgeFilm, redoPart, saveStory, startFilm, upscaleFilm, writeFilm } from "@/lib/server/films";
 import { ApiError, logError, must, rateLimit, readJson, route } from "@/lib/server/http";
 import { CREATION_COLUMNS, CREATIONS, dispatch, removeCreations } from "@/lib/server/media";
 import { getSettings } from "@/lib/server/settings";
@@ -38,6 +38,8 @@ export const PATCH = route<Id>("films", async (request, { params }) => {
 const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("start") }),
   z.object({ action: z.literal("pause") }),
+  /** Finishes a film that has already been made in a bigger size. Only the upscaling is new. */
+  z.object({ action: z.literal("upscale"), output: FilmSettings.shape.output }),
   z.object({ action: z.literal("rewrite") }),
   z.object({ action: z.literal("redo"), part: z.string().max(80) }),
   /** Copies the assembled film into the editor, with every voice and sound on its own track. */
@@ -55,7 +57,7 @@ export const POST = route<Id>("films", async (request, { params }) => {
   const db = adminClient();
   if (input.action === "pause") {
     must(await db.from("films").update({ status: "paused", error: null }).eq("id", id).eq("status", "making").select("id"));
-  } else if (input.action === "start" || input.action === "redo") {
+  } else if (input.action === "start" || input.action === "redo" || input.action === "upscale") {
     await checkLimits(profile, await getSettings());
     if (film.status === "writing") throw new ApiError(409, "The story is still being written.");
     if (!film.story) {
@@ -63,6 +65,7 @@ export const POST = route<Id>("films", async (request, { params }) => {
       after(() => writeFilm(id));
     } else {
       if (input.action === "redo") await redoPart(film, profile, input.part);
+      else if (input.action === "upscale") await upscaleFilm(film, profile, input.output);
       else await startFilm(film, profile);
       after(() => advanceFilm(id).catch((e) => logError("films", e, { userId: user.id })));
     }
