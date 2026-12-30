@@ -88,9 +88,9 @@ t=>{ // 4. Daisy
  sing(p,t);blink(p,t,3);put('daisy',p);cam(.35*sin(b*.22),1.6,lerp(7.6,6.7,ss(0,3,b))+.5*f,p.x*.25,1.36+.12*f,0,-.02*sin(PI*b/2))},
 t=>{ // 5. Freddy and Charlie
  const b=(t-V0-3*VL)/BEAT,by=1;doors(2.05);F.bale.visible=true;F.bale.position.set(-.92,0,-.1);F.bale.rotation.y=.12;
- const p=groove(b,PI);p.x=-.92;p.y=by;const e=(b+.25)/1.15;if(e<1){p.x=lerp(-3,-.92,cl(e));p.y=lerp(0,by,ss(0,.6,e))+1.0*hop(cl(e));p.yaw=.7*(1-ss(.7,1,e))}else p.yaw=.12;
+ const p=groove(b,PI);p.x=-.92;p.y=by;const e=(b+.25)/1.15;if(e<1){p.x=lerp(-3,-.92,cl(e));p.y=lerp(0,by,ss(0,.6,e))+.55*hop(cl(e));p.yaw=.7*(1-ss(.7,1,e))}else p.yaw=.12;
  // three big jumps, each higher
- let air=0;[[2.0,.55],[3.05,.8],[4.1,1.2]].forEach(([a,h],i)=>{const u=(b-a)/(i==2?1.15:.85),k=jump(p,u,h);air=max(air,k);F.puff((b-a-(i==2?1.15:.85))*BEAT,[-.92,1,.1],i*5,5,.7)});
+ let air=0;[[2.0,.55],[3.05,.8],[4.1,1.05]].forEach(([a,h],i)=>{const u=(b-a)/(i==2?1.15:.85),k=jump(p,u,h);air=max(air,k);F.puff((b-a-(i==2?1.15:.85))*BEAT,[-.92,1,.1],i*5,5,.7)});
  mix(p,{aL:[.5,.55,.05],aR:[.5,.55,.05],brow:1,fL:[.3,.1,-.05,-.4],fR:[-.3,.1,-.05,-.4]},cl(air*1.4));const lands=1-.13*Math.exp(-max(0,b-.9)*4)*(b>.9);p.sq*=lands;
  mix(p,armsUp(b),win(8,10,b)+0);mix(p,{aL:[.45,.2+.35*sin(2*PI*b),.2],aR:[.45,.2-.35*sin(2*PI*b),.2]},win(10,12,b));p.hy=.4*win(5.2,7.8,b);p.gx=.5*win(4.9,7.8,b);
  const c=groove(b);const w=cl((b-4.3)/3.1),tr=1-ss(7.2,7.7,b);c.x=lerp(3.6,.95,w*(2-w));c.z=.15;if(tr>0){const q=P0();run(q,b,1.25);mix(c,{fL:q.fL,fR:q.fR,by:q.by,bpitch:.05,yaw:-.7,hy:.3,tail:q.tail,aL:[.25,.02+.12*sin(b*2*PI),.42],aR:[.25,.02-.12*sin(b*2*PI),.42]},tr);c.y=.14*abs(sin(b*2*PI))*tr}else c.yaw=-.12;
@@ -98,7 +98,7 @@ t=>{ // 5. Freddy and Charlie
  mix(c,armsUp(b),win(8,10,b));mix(c,{aL:[.45,.2-.35*sin(2*PI*b),.2],aR:[.45,.2+.35*sin(2*PI*b),.2]},win(10,12,b));
  for(const q of[p,c]){mix(q,{aL:[.42,.6,.1],aR:[.42,.6,.1],brow:1},ss(14,14.5,b))}mix(p,wave(b),win(12,14,b));mix(c,{aL:[.42-.16*sin(2*PI*b),.6,.15]},win(12,14,b));jump(p,(b-14.75)/.9,.55);jump(c,(b-14.75)/.9,.5);
  sing(p,t,(w,t)=>b<5.1||b>7.9);sing(c,t,()=>b>5.1);if(b<7.9&&b>5)c.mo=max(c.mo,.02);blink(p,t,4);blink(c,t,5);put('freddy',p);if(b>4.2)put('charlie',c);F.burst((b-15.2)*BEAT,[0,3.4,-.6],0,120,4,2.6,40);
- const o=ss(4,6.5,b),hi=win(3.9,5.5,b,.6);cam(lerp(-.75,0,o),lerp(2.35,2.3,o)+.25*hi,lerp(7.9,9.9,o),lerp(-.75,.02,o),lerp(1.95,1.85,o)+.4*hi,0,.015*sin(PI*b/2))},
+ const o=ss(4,6.5,b),hi=win(3.9,5.5,b,.6);cam(lerp(-.75,0,o),lerp(2.35,2.3,o)+.25*hi,lerp(9.6,10.1,o),lerp(-.75,.02,o),lerp(2.15,1.85,o)+.45*hi,0,.015*sin(PI*b/2))},
 t=>{ // 6. finale
  const b=(t-V0-4*VL)/BEAT;doors(2.05);const J=14.95; // everyone in the air on the last beat (15.97 = end of verse)
  F.bale.visible=true;F.bale.position.set(0,0,-.95);F.bale.scale.set(1.75,.78,1);F.rainbow.visible=true;F.rain.uniforms.k.value=ss(-.3,3.6,b);
