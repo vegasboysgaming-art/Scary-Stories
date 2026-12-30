@@ -27,9 +27,10 @@ export async function completeText(options: {
   prompt: string;
   maxOutputTokens: number;
   signal: AbortSignal;
-}): Promise<{ text: string; usage: Usage }> {
+}): Promise<{ text: string; usage: Usage; refused: boolean }> {
   let text = "";
   let usage = emptyUsage();
+  let refused = false;
   const events = streamModel({
     model: options.model,
     systemStable: options.system,
@@ -45,8 +46,9 @@ export async function completeText(options: {
   for await (const event of events) {
     if (event.type === "text") text += event.text;
     if (event.type === "usage") usage = event.usage;
+    if (event.type === "finish") refused = event.reason === "refusal";
   }
-  return { text: text.trim(), usage };
+  return { text: text.trim(), usage, refused };
 }
 
 /** Asks a provider which models the configured key can use. */

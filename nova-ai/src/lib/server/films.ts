@@ -17,6 +17,8 @@ import { joinSound, prepareShot, render } from "./ffmpeg";
 import { ApiError, logError, must } from "./http";
 import { advanceJob, CREATION_COLUMNS, download, enqueue, enqueueLocal, filesOf, getMediaModels, removeCreations, toMediaOption, type StoredRequest } from "./media";
 import { locked } from "./quality";
+import { SAFETY_PROMPT } from "@/lib/ai/rules";
+import { checkContent } from "./safety";
 import { getSettings, getUsableModels } from "./settings";
 import { assignVoices, checkVoice, toChoice } from "./voices";
 
@@ -151,7 +153,7 @@ async function ask(profile: Profile, system: string, prompt: string, check: (rep
       let text = "";
       let refused = false;
       for await (const event of streamModel({
-        model, systemStable: system, systemDynamic: "", turns: [{ role: "user", text: attempt ? `${prompt}\n\nYour last reply couldn't be used (${problem}). Reply with the complete JSON object only.` : prompt, files: [] }],
+        model, systemStable: `${system}\n\n${SAFETY_PROMPT}`, systemDynamic: "", turns: [{ role: "user", text: attempt ? `${prompt}\n\nYour last reply couldn't be used (${problem}). Reply with the complete JSON object only.` : prompt, files: [] }],
         effort: "medium", webSearch: false, tools: [], runTool: async () => ({ content: "", isError: true }), maxOutputTokens: Math.min(32_000, model.max_output_tokens), signal: AbortSignal.timeout(240_000),
       })) {
         if (event.type === "text") text += event.text;
@@ -241,6 +243,14 @@ export async function filmPlan(film: FilmRow, profile: Profile) {
   const { plan, models, options, methods, missing } = await planFor(film, profile);
   if (!methods || !film.story) return { plan, models, options, methods, missing, pieces: [] as Piece[] };
   return { plan, models, options, methods, missing, pieces: filmPieces(film.story, film.settings, methods) };
+}
+
+/** Everything in a film that a provider will be asked to make. People can edit it, so it's checked as it stands before filming. */
+export async function checkFilm(film: FilmRow, story: Story) {
+  await checkContent(film.user_id, "a film", [
+    story.title, story.look, story.music, ...story.characters.map((c) => `${c.name}: ${c.appearance}. ${c.personality}. ${c.voice?.directions ?? ""}`), story.narrator.voice?.directions, ...story.places.map((p) => `${p.name}: ${p.description}`),
+    ...story.scenes.map((s) => [s.title, s.positions, s.shot, s.move, s.action, s.expressions, s.lighting, s.sounds, ...s.lines.map((l) => l.text)].join(". ")),
+  ], { photo: story.characters.some((c) => c.lookId) });
 }
 
 /** Pictures someone supplied for a character must be their own. */

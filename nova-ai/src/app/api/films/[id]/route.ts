@@ -5,7 +5,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { qualityName } from "@/lib/timeline";
 import { requireUser } from "@/lib/server/auth";
 import { checkLimits } from "@/lib/server/chat";
-import { advanceFilm, discard, filmView, getFilm, nudgeFilm, redoPart, saveStory, startFilm, upscaleFilm, writeFilm } from "@/lib/server/films";
+import { advanceFilm, checkFilm, discard, filmView, getFilm, nudgeFilm, redoPart, saveStory, startFilm, upscaleFilm, writeFilm } from "@/lib/server/films";
 import { ApiError, logError, must, rateLimit, readJson, route } from "@/lib/server/http";
 import { CREATION_COLUMNS, CREATIONS, dispatch, removeCreations } from "@/lib/server/media";
 import { getSettings } from "@/lib/server/settings";
@@ -64,6 +64,7 @@ export const POST = route<Id>("films", async (request, { params }) => {
       must(await db.from("films").update({ status: "writing", stage: "story", error: null, locked_until: null }).eq("id", id).select("id"));
       after(() => writeFilm(id));
     } else {
+      if (input.action !== "upscale") await checkFilm(film, film.story);
       if (input.action === "redo") await redoPart(film, profile, input.part);
       else if (input.action === "upscale") await upscaleFilm(film, profile, input.output);
       else await startFilm(film, profile);

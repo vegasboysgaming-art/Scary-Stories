@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { feed, requireCommunity, requirePublicProfile } from "@/lib/server/community";
 import { ApiError, rateLimit, readJson, route } from "@/lib/server/http";
+import { checkContent } from "@/lib/server/safety";
 
 const Query = z.object({
   tab: z.enum(["trending", "latest", "following"]).default("trending"),
@@ -23,9 +24,10 @@ export const POST = route("community", async (request) => {
   const input = await readJson(request, Input);
   await requirePublicProfile(user.id);
   await rateLimit(`post:${user.id}`, 86_400, 30, "You can post 30 times a day.");
-  const { data: creation } = await db.from("creations").select("kind, status, storage_path").eq("id", input.creation_id).eq("user_id", user.id).maybeSingle();
+  const { data: creation } = await db.from("creations").select("kind, title, status, storage_path").eq("id", input.creation_id).eq("user_id", user.id).maybeSingle();
   if (!creation) throw new ApiError(404, "That creation is no longer in your library.");
   if (creation.status !== "ready" || !creation.storage_path) throw new ApiError(400, "Only finished images, videos and audio can be posted.");
+  await checkContent(user.id, "a public post", [creation.title, input.caption]);
   const { data, error } = await db.from("posts").insert({ ...input, user_id: user.id }).select("id").single();
   if (error?.code === "23505") throw new ApiError(409, "You've already posted this.");
   if (error) throw new Error(`Database: ${error.message}`);

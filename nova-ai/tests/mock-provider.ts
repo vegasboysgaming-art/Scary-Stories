@@ -60,6 +60,8 @@ function plan(prompt: string, facts: { system: string; turns: number; files: str
 /** Answers for the writing tools, recognised by their instructions. */
 function writing(prompt: string, system: string): string | null {
   const seconds = Number(/about (\d+) seconds/.exec(system)?.[1] ?? 30);
+  // Stands in for judgement: "breaks:hate" gets that verdict.
+  if (system.startsWith("You check requests")) return prompt.includes("checker mumbles") ? "Hmm, hard to say" : (/breaks:(\w+)/.exec(prompt)?.[1] ?? "OK");
   if (system.startsWith("You are a film writer")) {
     if (prompt.includes("please refuse")) return null;
     return `Here you go:\n${JSON.stringify({

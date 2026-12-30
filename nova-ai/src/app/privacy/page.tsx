@@ -13,6 +13,7 @@ export default function PrivacyPage() {
         <li><strong>Your account:</strong> email address, the name you give, and your settings.</li>
         <li><strong>What you make and send:</strong> chats, prompts, files you upload, images, videos, voices, music, documents and code, and any memories you save.</li>
         <li><strong>Use:</strong> which tools you used, when, how many credits they took, and technical errors.</li>
+        <li><strong>Safety:</strong> requests are checked by an AI model before images, video, voices or music are made. If one is refused, we keep the start of it and the reason with your account.</li>
         <li><strong>Payments:</strong> Stripe handles your card. We see your plan, its dates and your receipts, never the card number.</li>
         <li><strong>If you join the community:</strong> your public name, posts, comments, likes and who you follow. Other members can see these.</li>
       </ul>

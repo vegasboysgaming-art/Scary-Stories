@@ -13,6 +13,7 @@ import { checkLimits, chooseModel, creditsForCost, holdReply, recordUsage, settl
 import { buildTurns, estimateTokens } from "./context";
 import { ApiError, logError, must } from "./http";
 import { locked, rankWith } from "./quality";
+import { SAFETY_PROMPT } from "@/lib/ai/rules";
 import { getSettings, getUsableModels, requireTool } from "./settings";
 import { readPage } from "./web-page";
 
@@ -171,7 +172,7 @@ export async function runWrite(job: Awaited<ReturnType<typeof prepareWrite>>, si
     };
     const events = streamModel({
       model,
-      systemStable: systemFor(input),
+      systemStable: `${systemFor(input)}\n\n${SAFETY_PROMPT}`,
       systemDynamic: `Today is ${new Date().toISOString().slice(0, 10)}.`,
       turns,
       effort: ["prompt", "storyboard"].includes(input.tool) || input.mode === "cast" ? "low" : "medium",

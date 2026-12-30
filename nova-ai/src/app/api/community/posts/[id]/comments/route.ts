@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { requireCommunity, requirePublicProfile, visiblePost } from "@/lib/server/community";
 import { must, rateLimit, readJson, route } from "@/lib/server/http";
+import { checkContent } from "@/lib/server/safety";
 import type { PostComment } from "@/lib/types";
 
 type Params = { id: string };
@@ -21,6 +22,7 @@ export const POST = route<Params>("community", async (request, { params }) => {
   await requirePublicProfile(user.id);
   await rateLimit(`comment:${user.id}`, 60, 10, "You're commenting very quickly. Wait a minute.");
   const { id } = await visiblePost(user.id, (await params).id);
+  await checkContent(user.id, "a public comment", [body]);
   const [row] = must(await db.from("post_comments").insert({ post_id: id, user_id: user.id, body }).select(COLUMNS)) as unknown as Row[];
   return Response.json({ comment: shape(row, user.id) });
 });

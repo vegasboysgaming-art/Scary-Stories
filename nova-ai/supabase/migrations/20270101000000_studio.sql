@@ -92,7 +92,7 @@ alter table public.usage_windows enable row level security;
 alter table public.usage_events drop constraint usage_events_kind_check;
 alter table public.usage_events add constraint usage_events_kind_check check (kind in
   ('chat', 'title', 'summary', 'transcription', 'test', 'code', 'research', 'document', 'storyboard', 'script', 'prompt',
-   'image', 'video', 'audio', 'music'));
+   'image', 'video', 'audio', 'music', 'safety'));
 
 -- ──────────────────────────── Creations and folders ─────────────────────────
 
@@ -413,6 +413,17 @@ create table public.reports (
 );
 create index on public.reports (status, created_at desc);
 
+-- Requests the safety check refused, so administrators can spot misuse.
+create table public.safety_blocks (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  area text not null,
+  rule text not null,
+  excerpt text not null check (char_length(excerpt) <= 300),
+  created_at timestamptz not null default now()
+);
+create index on public.safety_blocks (created_at desc);
+
 -- ─────────────────────────── Row-level security ─────────────────────────────
 
 alter table public.plans enable row level security;
@@ -429,15 +440,16 @@ alter table public.post_likes enable row level security;
 alter table public.post_comments enable row level security;
 alter table public.follows enable row level security;
 alter table public.reports enable row level security;
+alter table public.safety_blocks enable row level security;
 
 -- Everything not granted below is reachable only through this app's server.
 revoke all on public.plans, public.usage_windows, public.credit_charges, public.folders, public.creations, public.media_models,
   public.series, public.characters, public.designed_voices, public.films,
-  public.public_profiles, public.posts, public.post_likes, public.post_comments, public.follows, public.reports
+  public.public_profiles, public.posts, public.post_likes, public.post_comments, public.follows, public.reports, public.safety_blocks
   from anon, authenticated;
 grant all on public.plans, public.usage_windows, public.credit_charges, public.folders, public.creations, public.media_models,
   public.series, public.characters, public.designed_voices, public.films,
-  public.public_profiles, public.posts, public.post_likes, public.post_comments, public.follows, public.reports
+  public.public_profiles, public.posts, public.post_likes, public.post_comments, public.follows, public.reports, public.safety_blocks
   to service_role;
 
 grant select, insert, update, delete on public.folders to authenticated;

@@ -172,10 +172,10 @@ describe.skipIf(!local)("database security", () => {
     expect(start.limits.map((l) => [l.id, l.used, l.resets])).toEqual([["session", 0, null], ["week", 0, null]]);
     const [session, week] = start.limits.map((l) => l.limit);
     // Everything at once still can't pass the session limit.
-    const holds = await Promise.all(Array.from({ length: 9 }, () => hold(id, session / 3)));
+    const holds = await Promise.all(Array.from({ length: 9 }, () => hold(id, Math.floor(session / 3))));
     expect(holds.filter((h) => h.outcome === "ok")).toHaveLength(3);
     const full = await now();
-    expect(full).toMatchObject({ used: session, credit_limit: session });
+    expect(full).toMatchObject({ used: Math.floor(session / 3) * 3, credit_limit: session });
     expect((Date.parse(full.resets) - Date.now()) / 3_600_000).toBeCloseTo(5, 1);
     // Nothing can be charged past it either.
     await admin.rpc("settle_credits", { p_charge: holds.find((h) => h.ids)!.ids![0], p_amount: 9_999_999 });

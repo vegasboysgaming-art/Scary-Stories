@@ -10,6 +10,7 @@ import { measure, VOICE_EFFECTS } from "@/lib/server/ffmpeg";
 import { ApiError, logError, must, rateLimit, readJson, route } from "@/lib/server/http";
 import { CREATIONS, dispatch, download, enqueue, getMediaModels, toMediaOption, type StoredRequest } from "@/lib/server/media";
 import { locked, rankWith } from "@/lib/server/quality";
+import { checkContent } from "@/lib/server/safety";
 import { requireTool } from "@/lib/server/settings";
 import { checkVoice, toChoice } from "@/lib/server/voices";
 import type { Character, MediaTask } from "@/lib/types";
@@ -135,6 +136,8 @@ export const POST = route("generate", async (request) => {
   const factor = task === "upscale_video" ? targetFactor(measured!, resolution!) : undefined;
   const characters = input.prompt.length;
   const credits = creditCost(option, { resolution, duration: measured ? undefined : duration, seconds: measured?.duration ?? undefined, characters });
+
+  await checkContent(user.id, task === "speech" ? "spoken audio" : model.kind, [input.prompt, input.lyrics, input.directions, choice?.directions], { photo: has.image || has.video });
 
   try {
     if (input.mask) {

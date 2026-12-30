@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/server/auth";
 import { checkLimits } from "@/lib/server/chat";
 import { createFilm, filmOffer, filmView, writeFilm } from "@/lib/server/films";
 import { must, rateLimit, readJson, route } from "@/lib/server/http";
+import { checkContent } from "@/lib/server/safety";
 import { requireTool } from "@/lib/server/settings";
 
 export const maxDuration = 300;
@@ -36,6 +37,7 @@ export const POST = route("films", async (request) => {
   Create.shape.idea.parse(input.idea);
   await rateLimit(`films:${user.id}`, 3600, 20, "You've started a lot of films this hour. Try again later.");
   await checkLimits(profile, settings);
+  await checkContent(user.id, "a film", [input.idea]);
   const film = await createFilm(profile, input);
   after(() => writeFilm(film.id));
   return Response.json(await filmView(film, profile));

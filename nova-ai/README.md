@@ -83,6 +83,17 @@ To sell plans, start in Stripe's test mode:
 4. Redeploy, then set each price in **Admin → Plans → Set price**. No prices are filled in for you.
 5. Subscribe with Stripe's test card `4242 4242 4242 4242`. Then swap in the live keys and set the prices again.
 
+## What people can't make
+
+`src/lib/ai/rules.ts` holds the rules: no sexual content, none of any kind involving minors, no faking real people, no self-harm, threats, hate, weapons, hacking or fraud.
+They apply to every account, administrators and the owner included.
+
+- The assistant and every writing tool are given the rules, and personal instructions can't override them.
+- Before an image, video, voice, song, film or community post is made, the small-tasks chat model checks the request. If it breaks a rule, or the check can't run, nothing is made and nothing is charged.
+- **Admin → Reports** lists what was refused and by whom.
+
+The check reads words, not pictures, and no check is perfect. The AI companies' own filters still apply on top, and people can report posts.
+
 ## How a film is made
 
 1. A chat model writes the story, the cast and a storyboard, which you can edit.

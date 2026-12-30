@@ -45,7 +45,7 @@ export async function recordUsage(entry: {
   userId: string;
   conversationId?: string;
   model: Pick<ModelRow, "provider" | "model_id">;
-  kind: ReplyKind | "title" | "summary" | "transcription" | "test";
+  kind: ReplyKind | "title" | "summary" | "transcription" | "test" | "safety";
   usage: Usage;
   cost: number;
   status?: string;

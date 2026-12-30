@@ -9,6 +9,7 @@ import { outOfCredits, settleCredits } from "@/lib/server/chat";
 import { ApiError, logError, must, rateLimit, readJson, route } from "@/lib/server/http";
 import { explainMediaError, getMediaModels, toMediaOption } from "@/lib/server/media";
 import { locked, rankWith } from "@/lib/server/quality";
+import { checkContent } from "@/lib/server/safety";
 import { requireTool } from "@/lib/server/settings";
 
 export const maxDuration = 120;
@@ -28,6 +29,7 @@ export const POST = route("voices", async (request) => {
   if (!plan.features.includes("voice_design")) throw locked(FEATURES.voice_design.label, await rankWith("voice_design"), FEATURES.voice_design.gain);
   const model = models.find((m) => m.enabled && m.options.design && m.min_rank <= plan.rank && mediaReady(m.provider));
   if (!model) throw new ApiError(503, "Voice design needs an ElevenLabs key.", "setup");
+  await checkContent(user.id, "a new voice", input.action === "try" ? [input.description, input.text] : [input.name, input.description]);
   const db = adminClient();
   try {
     if (input.action === "keep") {
