@@ -1,6 +1,7 @@
 "use client";
 
 import clsx from "clsx";
+import { novaVoice } from "@/lib/speech";
 import { useEffect, useState } from "react";
 import { Field } from "@/components/ui";
 import { applyTheme, type Theme } from "@/lib/theme";
@@ -28,6 +29,7 @@ export function GeneralTab() {
     return () => speechSynthesis.removeEventListener("voiceschanged", load);
   }, []);
   const language = typeof navigator === "undefined" ? "en" : navigator.language.split("-")[0];
+  const recommended = typeof navigator === "undefined" ? undefined : novaVoice(voices, navigator.language || "en-US");
   const sorted = [...voices].sort((a, b) => Number(b.lang.startsWith(language)) - Number(a.lang.startsWith(language)));
   const save = (patch: Parameters<ReturnType<typeof store.getState>["updateProfile"]>[0]) =>
     store.getState().updateProfile(patch).catch(() => {});
@@ -85,7 +87,7 @@ export function GeneralTab() {
         <Field label="Read-aloud voice" hint="Voices come from your device, so the list differs between devices.">
           {(p) => (
             <select {...p} className="field" value={profile.voice_uri} onChange={(e) => void save({ voice_uri: e.target.value })}>
-              <option value="">Device default</option>
+              <option value="">Nova’s voice{recommended ? ` (${recommended.name})` : ""}</option>
               {sorted.map((v) => (
                 <option key={v.voiceURI} value={v.voiceURI}>
                   {v.name} ({v.lang})

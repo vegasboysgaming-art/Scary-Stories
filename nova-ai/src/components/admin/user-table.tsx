@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Ellipsis, Gauge, RotateCcw, Shield, ShieldOff, Trash2 } from "lucide-react";
+import { Ban, Ellipsis, Gauge, Gift, RotateCcw, Shield, ShieldOff, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Notice } from "@/components/auth/auth-shell";
 import { Button, ConfirmDialog, Dialog, Field, IconButton, Menu } from "@/components/ui";
@@ -17,6 +17,8 @@ export interface AdminUser {
   created_at: string;
   last_active_at: string | null;
   conversations: number;
+  plan: "free" | "pro";
+  complimentary_pro: boolean;
   requests: number;
   cost: number;
 }
@@ -52,6 +54,7 @@ export function UserTable({ users, currentUserId, defaultLimit }: { users: Admin
                   <span className="flex items-center gap-2">
                     <span className="truncate font-medium">{u.display_name || u.email}</span>
                     {u.role === "admin" && <span className="rounded-md bg-accent-soft px-1.5 text-[13px] text-accent">Admin</span>}
+                    {u.plan === "pro" && <span className="rounded-md bg-ink/8 px-1.5 text-[13px] text-ink-2">Pro</span>}
                     {u.status === "suspended" && <span className="rounded-md bg-ember-soft px-1.5 text-[13px] text-ember">Suspended</span>}
                   </span>
                   <span className="block truncate text-sm text-ink-3">
@@ -81,6 +84,12 @@ export function UserTable({ users, currentUserId, defaultLimit }: { users: Admin
                           setLimit(u.daily_message_limit?.toString() ?? "");
                           setDialog({ kind: "limit", user: u });
                         },
+                      },
+                      {
+                        label: u.complimentary_pro ? "Remove free Pro" : "Give Pro for free",
+                        icon: <Gift size={16} />,
+                        onSelect: () =>
+                          void patch(u, { complimentary_pro: !u.complimentary_pro }, u.complimentary_pro ? `${u.email} no longer has free Pro.` : `${u.email} now has Pro for free.`),
                       },
                       u.role === "admin"
                         ? { label: "Remove admin access", icon: <ShieldOff size={16} />, onSelect: () => void patch(u, { role: "user" }, `${u.email} is no longer an administrator.`) }

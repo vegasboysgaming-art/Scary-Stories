@@ -63,6 +63,18 @@ export interface Profile {
   voice_uri: string;
 }
 
+export interface PlanStatus {
+  plan: "free" | "pro";
+  /** Tokens written for this person: ever on Free, this billing period on Pro. */
+  used: number;
+  limit: number | null;
+  period_end: string | null;
+  cancels: boolean;
+  payment_problem: boolean;
+  complimentary: boolean;
+  has_billing: boolean;
+}
+
 /** What the browser is allowed to know about a model. */
 export interface ModelOption {
   id: string;
@@ -102,6 +114,8 @@ export interface AppSettings {
   daily_message_limit: number;
   per_minute_limit: number;
   monthly_budget_usd: number | null;
+  free_tokens: number | null;
+  pro_tokens_monthly: number | null;
   web_search_enabled: boolean;
   uploads_enabled: boolean;
   sharing_enabled: boolean;
@@ -130,4 +144,4 @@ export type StreamEvent =
   | { type: "title"; title: string }
   | { type: "ping" }
   | { type: "error"; message: string }
-  | { type: "done"; status: MessageStatus; note?: string };
+  | { type: "done"; status: MessageStatus; note?: string; plan?: PlanStatus };

@@ -14,6 +14,8 @@ const Patch = z
     daily_message_limit: z.number().int().min(0).max(1_000_000),
     per_minute_limit: z.number().int().min(1).max(10_000),
     monthly_budget_usd: z.number().min(0).max(10_000_000).nullable(),
+    free_tokens: z.number().int().min(0).max(100_000_000).nullable(),
+    pro_tokens_monthly: z.number().int().min(0).max(1_000_000_000).nullable(),
     web_search_enabled: z.boolean(),
     uploads_enabled: z.boolean(),
     sharing_enabled: z.boolean(),

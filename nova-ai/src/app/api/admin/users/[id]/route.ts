@@ -11,6 +11,7 @@ const Patch = z
   .object({
     role: z.enum(["user", "admin"]),
     status: z.enum(["active", "suspended"]),
+    complimentary_pro: z.boolean(),
     daily_message_limit: z.number().int().min(0).max(1_000_000).nullable(),
   })
   .partial()

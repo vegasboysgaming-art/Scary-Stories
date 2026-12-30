@@ -27,6 +27,34 @@ export function speechChunks(text: string, max = 220) {
   return chunks.map((c) => c.trim()).filter(Boolean);
 }
 
+/** Women's voices that come with Windows, Apple, Android and Chrome, most natural first. */
+const FEMALE_VOICES = [
+  /\b(ava|jenny|aria|emma|sonia|libby|michelle|natasha|clara)\b.*\b(natural|online)\b/i,
+  /\b(ava|zoe|allison|samantha|serena|susan|kate|karen|moira|tessa|fiona)\b.*\b(premium|enhanced)\b/i,
+  /^google uk english female$/i,
+  /^google us english$/i,
+  /\b(ava|samantha|zoe|allison|serena|karen|moira|tessa|susan|kate|fiona|victoria)\b/i,
+  /\b(zira|hazel|jenny|aria|sonia|libby|catherine|linda|heera)\b/i,
+  /\bfemale\b/i,
+];
+
+type VoiceInfo = Pick<SpeechSynthesisVoice, "name" | "lang" | "voiceURI">;
+
+/** Nova's voice unless someone picks another: the best woman's voice this device has for the person's language. */
+export function novaVoice<V extends VoiceInfo>(voices: V[], language: string): V | undefined {
+  const tag = (l: string) => l.replace("_", "-").toLowerCase();
+  const wanted = tag(language);
+  const base = wanted.split("-")[0];
+  const spoken = voices
+    .filter((v) => tag(v.lang).split("-")[0] === base)
+    .sort((a, b) => Number(tag(b.lang) === wanted) - Number(tag(a.lang) === wanted));
+  for (const pattern of FEMALE_VOICES) {
+    const match = spoken.find((v) => pattern.test(v.name));
+    if (match) return match;
+  }
+  return undefined;
+}
+
 let speakingId: string | null = null;
 const listeners = new Set<() => void>();
 const announce = (id: string | null) => {
@@ -54,7 +82,8 @@ export function useSpeaker(voiceUri: string) {
       if (wasSpeaking) return true;
       const chunks = speechChunks(plainText(markdown));
       if (!chunks.length) return true;
-      const voice = speechSynthesis.getVoices().find((v) => v.voiceURI === voiceUri);
+      const voices = speechSynthesis.getVoices();
+      const voice = voices.find((v) => v.voiceURI === voiceUri) ?? novaVoice(voices, navigator.language || "en-US");
       announce(id);
       chunks.forEach((chunk, i) => {
         const utterance = new SpeechSynthesisUtterance(chunk);

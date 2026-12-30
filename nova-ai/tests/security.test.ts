@@ -85,7 +85,7 @@ describe.skipIf(!local)("database security", () => {
   });
 
   it("can't make yourself an administrator, lift a limit or a suspension", async () => {
-    for (const patch of [{ role: "admin" }, { status: "active" }, { daily_message_limit: 9999 }]) {
+    for (const patch of [{ role: "admin" }, { status: "active" }, { daily_message_limit: 9999 }, { free_tokens_used: 0 }, { complimentary_pro: true }, { free_reply_until: null }]) {
       expect((await bob.from("profiles").update(patch).eq("id", bobId)).error).not.toBeNull();
     }
     expect((await admin.from("profiles").select("role").eq("id", bobId).single()).data).toEqual({ role: "user" });
@@ -93,7 +93,7 @@ describe.skipIf(!local)("database security", () => {
 
   it("keeps platform tables and admin functions private", async () => {
     for (const client of [bob, anon]) {
-      for (const table of ["models", "app_settings", "usage_events", "error_logs", "audit_log", "rate_limits"]) {
+      for (const table of ["models", "app_settings", "usage_events", "error_logs", "audit_log", "rate_limits", "subscriptions", "free_allowances"]) {
         expect((await client.from(table).select("*")).error, table).not.toBeNull();
       }
       const calls: [string, object][] = [
@@ -101,6 +101,9 @@ describe.skipIf(!local)("database security", () => {
         ["admin_overview", { p_days: 7 }],
         ["admin_users", { p_search: "", p_limit: 5, p_offset: 0 }],
         ["month_spend", {}],
+        ["plan_status", { p_user: aliceId }],
+        ["claim_reply", { p_user: bobId }],
+        ["settle_free_reply", { p_user: bobId, p_tokens: -5000 }],
         ["hit_rate_limit", { p_key: "x", p_window_seconds: 60, p_max: 5 }],
       ];
       for (const [name, args] of calls) expect((await client.rpc(name, args)).error, name).not.toBeNull();
@@ -126,5 +129,25 @@ describe.skipIf(!local)("database security", () => {
       Array.from({ length: 20 }, () => admin.rpc("hit_rate_limit", { p_key: key, p_window_seconds: 60, p_max: 5 })),
     );
     expect(hits.filter((h) => h.data === true)).toHaveLength(5);
+  });
+
+  it("lets a free account start only one reply at a time", async () => {
+    const claims = await Promise.all(Array.from({ length: 8 }, () => admin.rpc("claim_reply", { p_user: bobId })));
+    expect(claims.map((c) => c.data).sort()).toEqual([...Array(7).fill("busy"), "free"]);
+    await admin.rpc("settle_free_reply", { p_user: bobId, p_tokens: 0 });
+    expect((await admin.rpc("claim_reply", { p_user: bobId })).data).toBe("free");
+    await admin.rpc("settle_free_reply", { p_user: bobId, p_tokens: 0 });
+  });
+
+  it("doesn't refill the free allowance for a new account on the same inbox", async () => {
+    const name = `carol${Date.now()}`;
+    const create = async (email: string) => (await admin.auth.admin.createUser({ email, email_confirm: true })).data.user!.id;
+    const first = await create(`${name}@example.test`);
+    await admin.rpc("settle_free_reply", { p_user: first, p_tokens: 2_000_000_000 });
+    expect((await admin.rpc("claim_reply", { p_user: first })).data).toBe("spent");
+    await admin.auth.admin.deleteUser(first);
+    const second = await create(`${name}+again@example.test`);
+    expect((await admin.rpc("claim_reply", { p_user: second })).data).toBe("spent");
+    await admin.auth.admin.deleteUser(second);
   });
 });

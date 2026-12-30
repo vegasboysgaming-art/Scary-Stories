@@ -8,6 +8,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Lets the browser react to a particular problem. */
+    public code?: string,
   ) {
     super(message);
   }
@@ -46,7 +48,7 @@ export function route<P = Record<string, never>>(source: string, handler: Handle
       return await handler(request, context);
     } catch (error) {
       if (error instanceof ApiError) {
-        return NextResponse.json({ error: error.message }, { status: error.status });
+        return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
       }
       if (error instanceof z.ZodError) {
         const issue = error.issues[0];

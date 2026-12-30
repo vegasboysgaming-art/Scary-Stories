@@ -4,7 +4,7 @@ import { replayable } from "@/lib/ai/providers/anthropic";
 import { safeNext } from "@/lib/safe-next";
 import { splitPoint } from "@/lib/server/context";
 import { parseFile } from "@/lib/server/files";
-import { plainText, speechChunks } from "@/lib/speech";
+import { plainText, speechChunks, novaVoice } from "@/lib/speech";
 import { latestLeaf, pathTo, siblingsOf } from "@/lib/tree";
 import type { ModelRow } from "@/lib/types";
 
@@ -88,5 +88,20 @@ describe("uploads are judged by content", () => {
   it("refuses empty and damaged files", async () => {
     await expect(parseFile(new Uint8Array(), "a")).rejects.toThrow(/empty/);
     await expect(parseFile(bytes("%PDF-1.4 nonsense"), "a.pdf")).rejects.toThrow(/couldn't be read/);
+  });
+});
+
+describe("Nova's voice", () => {
+  const v = (name: string, lang = "en-US") => ({ name, lang, voiceURI: name });
+  it.each([
+    ["Windows Edge", [v("Microsoft David"), v("Microsoft Zira"), v("Microsoft Guy Online (Natural)"), v("Microsoft Ava Online (Natural)")], "Microsoft Ava Online (Natural)"],
+    ["iPhone", [v("Daniel", "en-GB"), v("Fred"), v("Samantha")], "Samantha"],
+    ["Mac with an enhanced voice", [v("Samantha"), v("Alex"), v("Ava (Premium)")], "Ava (Premium)"],
+    ["Chrome", [v("Google UK English Male", "en-GB"), v("Google UK English Female", "en-GB")], "Google UK English Female"],
+  ])("picks a woman's voice on %s", (_device, voices, expected) => {
+    expect(novaVoice(voices, "en-US")?.name).toBe(expected);
+  });
+  it("never reads in the wrong language or picks a man's voice", () => {
+    expect(novaVoice([v("Google UK English Male", "en-GB"), v("Amelie Female", "fr-CA")], "en-US")).toBeUndefined();
   });
 });

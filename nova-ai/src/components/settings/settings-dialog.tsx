@@ -1,13 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import { Bookmark, Link2, SlidersHorizontal, UserRound, WandSparkles, X } from "lucide-react";
+import { Bookmark, CreditCard, Link2, SlidersHorizontal, UserRound, WandSparkles, X } from "lucide-react";
 import { Dialog, IconButton } from "@/components/ui";
 import { useApp, useAppStore, type SettingsTab } from "@/store/app";
 import { AccountTab } from "./account-tab";
 import { GeneralTab } from "./general-tab";
 import { MemoryTab } from "./memory-tab";
 import { PersonalTab } from "./personal-tab";
+import { PlanTab } from "./plan-tab";
 import { SharedTab } from "./shared-tab";
 
 const TABS: { id: SettingsTab; label: string; icon: typeof Bookmark; panel: () => React.ReactNode }[] = [
@@ -15,6 +16,7 @@ const TABS: { id: SettingsTab; label: string; icon: typeof Bookmark; panel: () =
   { id: "personal", label: "Personalize", icon: WandSparkles, panel: () => <PersonalTab /> },
   { id: "memory", label: "Memory", icon: Bookmark, panel: () => <MemoryTab /> },
   { id: "shared", label: "Shared links", icon: Link2, panel: () => <SharedTab /> },
+  { id: "plan", label: "Plan", icon: CreditCard, panel: () => <PlanTab /> },
   { id: "account", label: "Account", icon: UserRound, panel: () => <AccountTab /> },
 ];
 

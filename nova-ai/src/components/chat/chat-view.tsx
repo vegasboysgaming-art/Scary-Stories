@@ -55,6 +55,7 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
   const store = useAppStore();
   const chat = useApp((s) => (conversationId ? s.chats[conversationId] : undefined));
   const title = useApp((s) => s.conversations.find((c) => c.id === conversationId)?.title);
+  const plan = useApp((s) => s.plan);
   const sidebarOpen = useApp((s) => s.sidebarOpen);
   const announcement = useApp((s) => s.features.announcement);
   const sharing = useApp((s) => s.features.sharing);
@@ -109,7 +110,17 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
   const onSelect = useCallback((id: string) => conversationId && selectBranch(conversationId, id), [conversationId, selectBranch]);
 
   const empty = !conversationId || (chat?.state === "ready" && !path.length);
+  const spent = plan.limit !== null && plan.used >= plan.limit;
   const composer = (
+    <>
+    {spent && (
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent bg-accent-soft px-4 py-2.5 text-left text-[15px]">
+        <span>{plan.plan === "pro" ? "You’ve used this period’s Pro allowance." : "You’ve used your free allowance."}</span>
+        <Button size="sm" onClick={() => set({ settings: "plan" })}>
+          {plan.plan === "pro" ? "See plan" : "Get Pro"}
+        </Button>
+      </div>
+    )}
     <Composer
       key={conversationId ?? "new"}
       conversationId={conversationId}
@@ -118,6 +129,7 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
       onSend={submit}
       onStop={() => conversationId && stop(conversationId)}
     />
+    </>
   );
 
   return (

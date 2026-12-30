@@ -26,7 +26,8 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Cookie-authenticated writes must come from our own pages.
-  if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+  // Stripe calls its webhook from outside, and proves who it is with a signature instead.
+  if (pathname.startsWith("/api/") && pathname !== "/api/stripe/webhook" && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
     const origin = request.headers.get("origin");
     const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
     if (!origin || new URL(origin).host !== host) {

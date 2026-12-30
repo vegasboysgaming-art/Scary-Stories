@@ -1,5 +1,6 @@
 import "server-only";
 import { adminClient } from "@/lib/supabase/admin";
+import { closeBilling } from "./billing";
 import { BUCKET } from "./files";
 import { must } from "./http";
 
@@ -17,9 +18,10 @@ export async function deleteAttachments(userId: string, ids?: string[]) {
   }
 }
 
-/** Removes every trace of a user: files first, then the account, which cascades to all their rows. */
+/** Removes every trace of a user: subscription and files first, then the account, which cascades to all their rows. */
 export async function deleteAccount(userId: string) {
   const db = adminClient();
+  await closeBilling(userId);
   await deleteAttachments(userId);
   const { data: strays } = await db.storage.from(BUCKET).list(userId, { limit: 1000 });
   if (strays?.length) await db.storage.from(BUCKET).remove(strays.map((f) => `${userId}/${f.name}`));

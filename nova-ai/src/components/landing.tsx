@@ -67,7 +67,7 @@ export function Landing() {
               <ArrowUp size={20} />
             </button>
           </form>
-          <p className="mt-3 text-sm text-ink-3">You’ll create an account first. Your question will be waiting for you.</p>
+          <p className="mt-3 text-sm text-ink-3">Your first creation is free. Make an account and your question will be waiting for you.</p>
         </section>
         <section aria-label="What it does" className="border-t border-line py-16">
           <dl className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">

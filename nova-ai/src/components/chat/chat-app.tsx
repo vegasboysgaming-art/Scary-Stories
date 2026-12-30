@@ -27,6 +27,13 @@ function Shell() {
   const drawerOpen = useApp((s) => s.drawerOpen);
 
   useEffect(() => store.getState().hydrate(), [store]);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("plan") !== "updated") return;
+    window.history.replaceState(null, "", window.location.pathname);
+    const state = store.getState();
+    if (state.plan.plan === "pro") state.toast("You're on Pro. Thank you!");
+    else state.set({ settings: "plan" });
+  }, [store]);
   useEffect(() => stopSpeaking, [activeId]);
 
   useEffect(() => {

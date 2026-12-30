@@ -13,6 +13,7 @@ import type {
   Memory,
   Message,
   ModelOption,
+  PlanStatus,
   Profile,
   StreamEvent,
 } from "@/lib/types";
@@ -39,10 +40,11 @@ export interface Toast {
   tone: "info" | "error";
 }
 
-export type SettingsTab = "general" | "personal" | "memory" | "shared" | "account";
+export type SettingsTab = "general" | "personal" | "memory" | "shared" | "plan" | "account";
 
 export interface InitialData {
   profile: Profile;
+  plan: PlanStatus;
   models: ModelOption[];
   defaultModelId: string | null;
   features: Features;
@@ -172,6 +174,7 @@ function createAppStore(initial: InitialData) {
             break;
           case "done":
             finished = true;
+            if (event.plan) set({ plan: event.plan });
             reveal(true);
             patchMessage(conversationId, assistant.id, (m) => ({ status: event.status, error: m.error ?? event.note ?? null }));
             break;
@@ -187,6 +190,7 @@ function createAppStore(initial: InitialData) {
         });
         if (!response.ok || !response.body) {
           const data = await response.json().catch(() => null);
+          if (data?.code === "allowance") set({ settings: "plan" });
           throw new Error(data?.error ?? "Something went wrong. Please try again.");
         }
         started = true;
