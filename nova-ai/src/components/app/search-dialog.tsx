@@ -19,7 +19,7 @@ export function SearchDialog() {
   const store = useAppStore();
   const close = () => store.getState().set({ searchOpen: false });
   return (
-    <Dialog open={open} onClose={close} title="Search chats" className="mt-[12vh] mb-auto max-w-xl" bare>
+    <Dialog open={open} onClose={close} title="Search" className="mt-[12vh] mb-auto max-w-xl" bare>
       <SearchPanel onDone={close} />
     </Dialog>
   );

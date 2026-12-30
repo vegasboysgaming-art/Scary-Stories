@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { createStore, useStore, type StoreApi } from "zustand";
-import { api, messageOf, newId } from "@/lib/api";
+import { api, ApiFailure, messageOf, newId } from "@/lib/api";
 import type { Theme } from "@/lib/theme";
 import { latestLeaf } from "@/lib/tree";
 import type {
@@ -10,9 +10,11 @@ import type {
   Conversation,
   Effort,
   Features,
+  MediaModelOption,
   Memory,
   Message,
   ModelOption,
+  Offer,
   PlanStatus,
   Profile,
   StreamEvent,
@@ -46,11 +48,22 @@ export interface InitialData {
   profile: Profile;
   plan: PlanStatus;
   models: ModelOption[];
+  /** Every image, video, voice and music model that is switched on, ready or not. */
+  mediaModels: MediaModelOption[];
+  offers: Offer[];
   defaultModelId: string | null;
   features: Features;
   conversations: Conversation[];
   more: boolean;
   theme: Theme;
+}
+
+/** What the upgrade screen is about: something a higher plan has, or running out of credits. */
+export interface Upgrade {
+  what: string;
+  gain: string;
+  rank: number;
+  credits?: boolean;
 }
 
 interface AppState extends InitialData {
@@ -65,11 +78,15 @@ interface AppState extends InitialData {
   searchOpen: boolean;
   settings: SettingsTab | null;
   shareId: string | null;
+  upgrade: Upgrade | null;
   toasts: Toast[];
 
   set: (patch: Partial<AppState>) => void;
   hydrate: () => void;
   toast: (text: string, tone?: Toast["tone"]) => void;
+  /** Shows what went wrong: the upgrade screen for things a plan doesn't cover, otherwise a message. */
+  fail: (error: unknown) => void;
+  refreshPlan: () => Promise<void>;
   updateProfile: (patch: Partial<Profile>) => Promise<void>;
   loadChat: (id: string, force?: boolean) => Promise<void>;
   loadMore: () => Promise<void>;
@@ -102,8 +119,12 @@ function remembered<T extends string>(key: string, allowed: readonly T[], fallba
   return value && allowed.includes(value) ? value : fallback;
 }
 
+/** Set by the app shell. Moving between chats is instant; moving to another page goes through the router. */
+export const router: { push: (path: string) => void } = { push: (path) => window.location.assign(path) };
 export function goTo(path: string, replace = false) {
   if (window.location.pathname === path) return;
+  const chat = (p: string) => p === "/chat" || p.startsWith("/chat/");
+  if (!chat(path) || !chat(window.location.pathname)) return router.push(path);
   window.history[replace ? "replaceState" : "pushState"](null, "", path);
 }
 
@@ -190,8 +211,7 @@ function createAppStore(initial: InitialData) {
         });
         if (!response.ok || !response.body) {
           const data = await response.json().catch(() => null);
-          if (data?.code === "allowance") set({ settings: "plan" });
-          throw new Error(data?.error ?? "Something went wrong. Please try again.");
+          throw new ApiFailure(data?.error ?? "Something went wrong. Please try again.", response.status, data?.code, data?.detail);
         }
         started = true;
         const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -212,7 +232,8 @@ function createAppStore(initial: InitialData) {
         } else if (!started) {
           // Nothing was saved, so put things back the way they were.
           onRejected();
-          get().toast(error instanceof TypeError ? "You seem to be offline. Your message is back in the box." : messageOf(error), "error");
+          if (error instanceof TypeError) get().toast("You seem to be offline. Your message is back in the box.", "error");
+          else get().fail(error);
         } else {
           patchMessage(conversationId, assistant.id, () => ({ status: "error", error: messageOf(error) }));
         }
@@ -252,6 +273,7 @@ function createAppStore(initial: InitialData) {
       searchOpen: false,
       settings: null,
       shareId: null,
+      upgrade: null,
       toasts: [],
 
       set: (patch) => {
@@ -273,6 +295,16 @@ function createAppStore(initial: InitialData) {
         const id = newId();
         set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, tone }] }));
         setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), tone === "error" ? 7000 : 3500);
+      },
+
+      fail: (error) => {
+        const { code, detail } = error instanceof ApiFailure ? error : { code: undefined, detail: undefined };
+        if (code === "upgrade" && detail) set({ upgrade: { what: detail.what ?? "This", gain: detail.gain ?? "", rank: detail.rank ?? 1 } });
+        else if (code === "credits") set({ upgrade: { what: messageOf(error), gain: "", rank: Math.min(3, get().plan.rank + 1), credits: true } });
+        else get().toast(messageOf(error), "error");
+      },
+      refreshPlan: async () => {
+        await api<{ plan: PlanStatus }>("/api/plan").then(({ plan }) => set({ plan }), () => {});
       },
 
       updateProfile: async (patch) => {

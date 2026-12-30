@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import program from "ffmpeg-static";
-import { FRAME, overlap, starts, totalSeconds, type Timeline } from "@/lib/timeline";
+import { FRAME, overlap, starts, totalSeconds, type AudioItem, type Timeline } from "@/lib/timeline";
 
 /** Everything here only ever passes numbers and our own file names to ffmpeg. Nothing a person typed reaches the command line. */
 const FONTS = path.join(process.cwd(), "assets/fonts");
@@ -235,25 +235,79 @@ ${texts.map(line).join("\n")}
 `;
 }
 
+/** Lays out every sound, ducks music under speech, and levels the result into [mix]. */
+function mixTracks(audio: AudioItem[], o: { total: number; first: number; names: Map<string, string>; about: Map<string, Measured>; inputs: string[]; filters: string[]; clips: string[]; roomTone: boolean }) {
+  const buses = { voice: [] as string[], music: [] as string[], sound: [] as string[] };
+  audio.forEach((a, j) => {
+    const k = o.first + j;
+    const source = o.about.get(a.id)?.duration ?? a.to;
+    const wanted = Math.min(a.loop ? o.total - a.at : (a.to - a.from) / a.tempo, o.total - a.at);
+    if (wanted <= 0.02) {
+      o.inputs.push("-f", "lavfi", "-t", "0.1", "-i", "anullsrc");
+      return;
+    }
+    o.inputs.push(...(a.loop && source < wanted ? ["-stream_loop", "-1"] : []), "-ss", n(a.from), "-t", n(wanted * a.tempo), "-i", o.names.get(a.id)!);
+    const fade = Math.min(a.fade, wanted / 2);
+    o.filters.push(
+      `[${k}:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo${a.tempo === 1 ? "" : `,atempo=${n(a.tempo)}`},volume=${n(a.volume)}${fade ? `,afade=t=in:d=${n(fade)},afade=t=out:st=${n(wanted - fade)}:d=${n(fade)}` : ""},adelay=${Math.round(a.at * 1000)}:all=1[s${j}]`,
+    );
+    buses[a.track].push(`[s${j}]`);
+  });
+
+  const bus = (name: string, parts: string[], extra = "") => {
+    o.filters.push(`anullsrc=r=48000:cl=stereo,atrim=0:${n(o.total)}[${name}0]`);
+    o.filters.push(`[${name}0]${parts.join("")}amix=inputs=${parts.length + 1}:duration=first:normalize=0${extra}[${name}]`);
+  };
+  bus("speech", [...o.clips, ...buses.voice]);
+  bus("effects", buses.sound);
+  bus("song", buses.music);
+  const loud = o.clips.length + buses.voice.length + buses.music.length + buses.sound.length > 0;
+  // Music and background drop while someone is talking, so every word stays clear.
+  o.filters.push("[speech]asplit=3[say][key1][key2]");
+  o.filters.push("[song][key1]sidechaincompress=threshold=0.02:ratio=8:attack=40:release=500[under]");
+  o.filters.push("[effects][key2]sidechaincompress=threshold=0.05:ratio=3:attack=30:release=300[around]");
+  if (o.roomTone) o.filters.push(`anoisesrc=r=48000:color=brown:amplitude=0.012:seed=7,lowpass=f=600,aformat=channel_layouts=stereo,atrim=0:${n(o.total)}[room]`);
+  o.filters.push(`[say][under][around]${o.roomTone ? "[room]" : ""}amix=inputs=${o.roomTone ? 4 : 3}:duration=first:normalize=0,alimiter=limit=0.89${loud ? ",loudnorm=I=-16:TP=-1.5:LRA=11" : ""},aresample=48000[mix]`);
+}
+
+async function unpack(files: Map<string, Uint8Array>, dir: string) {
+  const names = new Map<string, string>();
+  const about = new Map<string, Measured>();
+  let i = 0;
+  for (const [id, bytes] of files) {
+    const name = `file${i++}`;
+    names.set(id, name);
+    await writeFile(path.join(dir, name), bytes);
+    about.set(id, await measureFile(name, dir));
+  }
+  return { names, about };
+}
+
+/** Mixes recordings, music and effects into one MP3. */
+export const mixSound = (audio: AudioItem[], files: Map<string, Uint8Array>) =>
+  workshop(async (dir) => {
+    const { names, about } = await unpack(files, dir);
+    // Music that repeats never decides how long the recording is.
+    const ends = audio.filter((a) => !a.loop).map((a) => a.at + (a.to - a.from) / a.tempo);
+    const total = ends.length ? Math.max(...ends) + 0.4 : Math.max(...audio.map((a) => a.at + a.to - a.from));
+    const inputs: string[] = [];
+    const filters: string[] = [];
+    mixTracks(audio, { total, first: 0, names, about, inputs, filters, clips: [], roomTone: false });
+    await ffmpeg([...inputs, "-filter_complex", filters.join(";"), "-map", "[mix]", "-c:a", "libmp3lame", "-b:a", "192k", "-t", n(total), "out.mp3"], dir);
+    return new Uint8Array(await readFile(path.join(dir, "out.mp3")));
+  });
+
 /** Renders a whole timeline to one MP4. `files` holds the bytes of every clip and sound by id. */
 export const render = (t: Timeline, files: Map<string, Uint8Array>) =>
   workshop(async (dir) => {
-    const names = new Map<string, string>();
-    const about = new Map<string, Measured>();
-    let i = 0;
-    for (const [id, bytes] of files) {
-      const name = `file${i++}`;
-      names.set(id, name);
-      await writeFile(path.join(dir, name), bytes);
-      about.set(id, await measureFile(name, dir));
-    }
+    const { names, about } = await unpack(files, dir);
     const size = FRAME[t.aspect][t.height];
     const [w, h] = size;
     const at = starts(t.clips);
     const total = totalSeconds(t.clips);
     const inputs: string[] = [];
     const filters: string[] = [];
-    const buses = { clip: [] as string[], voice: [] as string[], music: [] as string[], sound: [] as string[] };
+    const clipSound: string[] = [];
 
     t.clips.forEach((c, k) => {
       const seconds = Math.max(0.1, c.to - c.from);
@@ -272,7 +326,7 @@ export const render = (t: Timeline, files: Map<string, Uint8Array>) =>
         filters.push(
           `[${k}:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume=${n(c.volume)},afade=t=in:d=${n(edge)},afade=t=out:st=${n(seconds - edge)}:d=${n(edge)},adelay=${Math.round(at[k] * 1000)}:all=1[c${k}]`,
         );
-        buses.clip.push(`[c${k}]`);
+        clipSound.push(`[c${k}]`);
       }
     });
 
@@ -294,36 +348,7 @@ export const render = (t: Timeline, files: Map<string, Uint8Array>) =>
       picture = "[words]";
     }
 
-    t.audio.forEach((a, j) => {
-      const k = t.clips.length + j;
-      const source = about.get(a.id)?.duration ?? a.to;
-      const wanted = Math.min(a.loop ? total - a.at : (a.to - a.from) / a.tempo, total - a.at);
-      if (wanted <= 0.02) {
-        inputs.push("-f", "lavfi", "-t", "0.1", "-i", "anullsrc");
-        return;
-      }
-      inputs.push(...(a.loop && source < wanted ? ["-stream_loop", "-1"] : []), "-ss", n(a.from), "-t", n(wanted * a.tempo), "-i", names.get(a.id)!);
-      const fade = Math.min(a.fade, wanted / 2);
-      filters.push(
-        `[${k}:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo${a.tempo === 1 ? "" : `,atempo=${n(a.tempo)}`},volume=${n(a.volume)}${fade ? `,afade=t=in:d=${n(fade)},afade=t=out:st=${n(wanted - fade)}:d=${n(fade)}` : ""},adelay=${Math.round(a.at * 1000)}:all=1[s${j}]`,
-      );
-      buses[a.track].push(`[s${j}]`);
-    });
-
-    const bus = (name: string, parts: string[], extra = "") => {
-      filters.push(`anullsrc=r=48000:cl=stereo,atrim=0:${n(total)}[${name}0]`);
-      filters.push(`[${name}0]${parts.join("")}amix=inputs=${parts.length + 1}:duration=first:normalize=0${extra}[${name}]`);
-    };
-    bus("speech", [...buses.clip, ...buses.voice]);
-    bus("effects", buses.sound);
-    bus("song", buses.music);
-    const loud = buses.clip.length + buses.voice.length + buses.music.length + buses.sound.length > 0;
-    // Music and background drop while someone is talking, so every word stays clear.
-    filters.push("[speech]asplit=3[say][key1][key2]");
-    filters.push("[song][key1]sidechaincompress=threshold=0.02:ratio=8:attack=40:release=500[under]");
-    filters.push("[effects][key2]sidechaincompress=threshold=0.05:ratio=3:attack=30:release=300[around]");
-    if (t.roomTone) filters.push(`anoisesrc=r=48000:color=brown:amplitude=0.012:seed=7,lowpass=f=600,aformat=channel_layouts=stereo,atrim=0:${n(total)}[room]`);
-    filters.push(`[say][under][around]${t.roomTone ? "[room]" : ""}amix=inputs=${t.roomTone ? 4 : 3}:duration=first:normalize=0,alimiter=limit=0.89${loud ? ",loudnorm=I=-16:TP=-1.5:LRA=11" : ""},aresample=48000[mix]`);
+    mixTracks(t.audio, { total, first: t.clips.length, names, about, inputs, filters, clips: clipSound, roomTone: t.roomTone });
 
     await ffmpeg(
       [...inputs, "-filter_complex", filters.join(";"), "-map", picture, "-map", "[mix]", ...H264, "-crf", "18", ...AAC, "-t", n(total), "out.mp4"],

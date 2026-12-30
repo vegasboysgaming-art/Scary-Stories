@@ -9,8 +9,11 @@ export const metadata: Metadata = {
   title: { default: brand.name, template: `%s · ${brand.name}` },
   description: brand.description,
   applicationName: brand.name,
-  appleWebApp: { capable: true, title: brand.name, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: brand.name, statusBarStyle: "black-translucent" },
   openGraph: { title: brand.name, description: brand.description, siteName: brand.name, type: "website" },
+  twitter: { card: "summary_large_image", title: brand.name, description: brand.description },
+  // Set this to the code Google Search Console gives you, to prove the site is yours.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
 };
 
 export const viewport: Viewport = {
@@ -18,16 +21,13 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafcfb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1012" },
-  ],
+  themeColor: "#08090f",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en" data-theme={theme === "system" ? undefined : theme} suppressHydrationWarning>
+    <html lang="en" data-theme={theme} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

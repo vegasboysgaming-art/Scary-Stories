@@ -206,7 +206,7 @@ export function ResetForm() {
     const { error } = await auth.updateUser({ password });
     if (error) return authMessage(error);
     await auth.signOut({ scope: "others" });
-    window.location.assign("/chat");
+    window.location.assign("/home");
   });
   return (
     <form onSubmit={form.onSubmit} className="space-y-4">

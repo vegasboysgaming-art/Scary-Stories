@@ -1,3 +1,10 @@
+/** A refusal from the server. `code` says what kind, so the page can offer the right way forward. */
+export class ApiFailure extends Error {
+  constructor(message: string, public status: number, public code?: string, public detail?: { what?: string; rank?: number; gain?: string }) {
+    super(message);
+  }
+}
+
 /** Calls one of our own API routes. Throws an Error whose message can be shown to the user. */
 export async function api<T = { ok: true }>(path: string, options: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   let response: Response;
@@ -16,7 +23,7 @@ export async function api<T = { ok: true }>(path: string, options: { method?: st
   if (response.status === 401 && typeof window !== "undefined") {
     window.location.href = `/auth/expired?next=${encodeURIComponent(window.location.pathname)}`;
   }
-  if (!response.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");
+  if (!response.ok) throw new ApiFailure(data?.error ?? "Something went wrong. Please try again.", response.status, data?.code, data?.detail);
   return data as T;
 }
 

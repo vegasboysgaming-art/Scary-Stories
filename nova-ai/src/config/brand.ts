@@ -6,8 +6,8 @@
 export const brand = {
   name: process.env.NEXT_PUBLIC_APP_NAME || "NOVA AI",
   assistant: process.env.NEXT_PUBLIC_ASSISTANT_NAME || "Nova",
-  tagline: "Think out loud. Get somewhere.",
+  tagline: "Everything you imagine, made.",
   description:
-    "An AI assistant for questions, writing, code and documents. It remembers what you ask it to, and nothing you don't.",
+    "Chat, films, images, voices, music, code and research in one AI studio. Describe it, and make it real.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 };

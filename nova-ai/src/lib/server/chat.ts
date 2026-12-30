@@ -13,6 +13,7 @@ import { pathTo } from "@/lib/tree";
 import type { AppSettings, Effort, Memory, Message, MessageStatus, ModelRow, PlanStatus, Profile, Source, StreamEvent } from "@/lib/types";
 import { getPlan } from "./billing";
 import { buildTurns, estimateTokens, type SavedSummary } from "./context";
+import { locked } from "./quality";
 import { ApiError, logError, must } from "./http";
 import { getSettings, getUsableModels } from "./settings";
 
@@ -144,7 +145,7 @@ export function chooseModel(models: ModelRow[], rank: number, wanted: string | n
   const asked = wanted ? models.find((m) => m.id === wanted) : undefined;
   if (wanted && !asked) throw new ApiError(400, "That model is no longer available. Pick another one.");
   if (asked && asked.min_rank > rank) {
-    throw new ApiError(402, `${asked.display_name} comes with ${RANK_NAMES[asked.min_rank] ?? "a higher plan"}. Pick another model, or upgrade to use it.`, "upgrade");
+    throw locked(asked.display_name, asked.min_rank, asked.description);
   }
   const open = models.filter((m) => m.min_rank <= rank);
   const model = asked ?? defaults.map((id) => open.find((m) => m.id === id)).find(Boolean) ?? [...open].sort((a, b) => b.min_rank - a.min_rank || a.sort_order - b.sort_order)[0];

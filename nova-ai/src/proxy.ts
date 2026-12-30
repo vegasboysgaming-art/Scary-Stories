@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED = ["/chat", "/admin"];
+const PROTECTED = ["/home", "/chat", "/image", "/video", "/audio", "/music", "/code", "/research", "/documents", "/creations", "/community", "/plans", "/admin"];
 const isDev = process.env.NODE_ENV === "development";
 
 function contentSecurityPolicy(nonce: string) {
@@ -14,7 +14,9 @@ function contentSecurityPolicy(nonce: string) {
     `img-src 'self' blob: data: ${supabase}`,
     `connect-src 'self' ${supabase}${isDev ? " ws:" : ""}`,
     "font-src 'self' data:",
-    "media-src 'self' blob:",
+    `media-src 'self' blob: data: ${supabase}`,
+    "frame-src 'self'",
+    "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -22,8 +24,20 @@ function contentSecurityPolicy(nonce: string) {
   ].join("; ");
 }
 
+/** Code someone is previewing: an origin of its own, with scripts allowed and every way out closed. */
+const SANDBOX = [
+  "sandbox allow-scripts allow-modals allow-forms allow-pointer-lock", "default-src 'none'", "script-src 'unsafe-inline' 'unsafe-eval' data: blob:", "style-src 'unsafe-inline' data:",
+  "img-src data: blob:", "media-src data: blob:", "font-src data:", "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "frame-ancestors 'self'",
+].join("; ");
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === "/sandbox") {
+    const response = NextResponse.next();
+    response.headers.set("Content-Security-Policy", SANDBOX);
+    response.headers.set("X-Frame-Options", "SAMEORIGIN");
+    return response;
+  }
 
   // Cookie-authenticated writes must come from our own pages.
   // Stripe calls its webhook from outside, and proves who it is with a signature instead.
@@ -67,7 +81,7 @@ export async function proxy(request: NextRequest) {
     if (!signedIn && PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
       target = `/login?next=${encodeURIComponent(pathname)}`;
     } else if (signedIn && (pathname === "/login" || pathname === "/signup")) {
-      target = "/chat";
+      target = "/home";
     }
     if (target) {
       const redirect = NextResponse.redirect(new URL(target, request.url));

@@ -1,39 +1,49 @@
 "use client";
 
 import clsx from "clsx";
-import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { Menu as MenuIcon } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { Wordmark } from "@/components/logo";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
-import { AppProvider, goTo, useApp, useAppStore, type InitialData } from "@/store/app";
+import { AppProvider, goTo, router as appRouter, useApp, useAppStore, type InitialData } from "@/store/app";
 import { stopSpeaking } from "@/lib/speech";
-import { ChatView } from "./chat-view";
+import { ChatView } from "@/components/chat/chat-view";
+import { ShareDialog } from "@/components/chat/share-dialog";
+import { Sidebar } from "@/components/chat/sidebar";
+import { IconButton } from "@/components/ui";
+import { MainNav } from "./nav";
 import { SearchDialog } from "./search-dialog";
-import { ShareDialog } from "./share-dialog";
-import { Sidebar } from "./sidebar";
+import { UpgradeDialog } from "./upgrade-dialog";
 
-export function ChatApp({ initial }: { initial: InitialData }) {
+export function AppShell({ initial, children }: { initial: InitialData; children: ReactNode }) {
   return (
     <AppProvider initial={initial}>
-      <Shell />
+      <Shell>{children}</Shell>
     </AppProvider>
   );
 }
 
-function Shell() {
+function Shell({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const store = useAppStore();
   const pathname = usePathname();
+  const inChat = pathname === "/chat" || pathname.startsWith("/chat/");
+  const [tools, setTools] = useState(false);
   const activeId = /^\/chat\/([\w-]+)/.exec(pathname)?.[1] ?? null;
   const sidebarOpen = useApp((s) => s.sidebarOpen);
   const drawerOpen = useApp((s) => s.drawerOpen);
+  const announcement = useApp((s) => s.features.announcement);
 
   useEffect(() => store.getState().hydrate(), [store]);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("plan") !== "updated") return;
-    window.history.replaceState(null, "", window.location.pathname);
-    const state = store.getState();
-    if (state.plan.plan === "pro") state.toast("You're on Pro. Thank you!");
-    else state.set({ settings: "plan" });
-  }, [store]);
+    // Only one app runs per page, and this is how its store reaches Next's router.
+    appRouter.push = (path) => router.push(path);
+  }, [router]);
+  // Offers installing as an app, and keeps a friendly page for when there's no connection.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") void navigator.serviceWorker?.register("/sw.js").catch(() => {});
+  }, []);
   useEffect(() => stopSpeaking, [activeId]);
 
   useEffect(() => {
@@ -77,18 +87,20 @@ function Shell() {
 
   return (
     <div className="flex h-dvh overflow-hidden">
-      <aside
-        aria-label="Sidebar"
-        inert={!sidebarOpen}
-        className={clsx(
-          "shrink-0 overflow-hidden border-line transition-[width] duration-200 ease-out max-md:hidden",
-          sidebarOpen ? "w-[272px] border-r" : "w-0",
-        )}
-      >
-        <div className="h-full w-[272px]">
-          <Sidebar activeId={activeId} />
-        </div>
-      </aside>
+      <div className={clsx("shrink-0 border-r border-line max-md:hidden", inChat ? "w-16" : "w-60")}>
+        <MainNav rail={inChat} />
+      </div>
+      {inChat && (
+        <aside
+          aria-label="Sidebar"
+          inert={!sidebarOpen}
+          className={clsx("shrink-0 overflow-hidden border-line transition-[width] duration-200 ease-out max-md:hidden", sidebarOpen ? "w-[264px] border-r" : "w-0")}
+        >
+          <div className="h-full w-[264px]">
+            <Sidebar activeId={activeId} />
+          </div>
+        </aside>
+      )}
 
       <div
         aria-hidden="true"
@@ -106,13 +118,34 @@ function Shell() {
           drawerOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <Sidebar activeId={activeId} />
+        {inChat && !tools ? <Sidebar activeId={activeId} onTools={() => setTools(true)} /> : <MainNav />}
       </aside>
 
-      <ChatView conversationId={activeId} />
+      {inChat ? (
+        <ChatView conversationId={activeId} />
+      ) : (
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center gap-1 border-b border-line bg-panel px-2 pt-[env(safe-area-inset-top)] md:hidden">
+            <IconButton
+              label="Open menu"
+              className="my-1.5"
+              onClick={() => {
+                setTools(false);
+                store.getState().set({ drawerOpen: true });
+              }}
+            >
+              <MenuIcon size={20} />
+            </IconButton>
+            <Wordmark size={22} />
+          </div>
+          {announcement && <p className="border-b border-line bg-accent-soft px-4 py-2 text-center text-sm">{announcement}</p>}
+          <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+        </div>
+      )}
       <SearchDialog />
       <ShareDialog />
       <SettingsDialog />
+      <UpgradeDialog />
       <Toasts />
     </div>
   );

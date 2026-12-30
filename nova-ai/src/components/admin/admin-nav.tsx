@@ -20,8 +20,8 @@ export function AdminNav() {
     <aside className="border-line bg-panel max-md:border-b md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0 md:border-r">
       <div className="flex h-14 items-center justify-between px-4">
         <Wordmark />
-        <Link href="/chat" className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[15px] text-ink-2 hover:text-ink md:hidden">
-          <ArrowLeft size={16} /> Chats
+        <Link href="/home" className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[15px] text-ink-2 hover:text-ink md:hidden">
+          <ArrowLeft size={16} /> App
         </Link>
       </div>
       <nav aria-label="Admin" className="flex gap-0.5 overflow-x-auto px-2 pb-2 md:flex-col">
@@ -38,8 +38,8 @@ export function AdminNav() {
             <Icon size={16} /> {label}
           </Link>
         ))}
-        <Link href="/chat" className="mt-3 flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[15px] text-ink-2 hover:bg-ink/5 hover:text-ink max-md:hidden">
-          <ArrowLeft size={16} /> Back to chats
+        <Link href="/home" className="mt-3 flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[15px] text-ink-2 hover:bg-ink/5 hover:text-ink max-md:hidden">
+          <ArrowLeft size={16} /> Back to the app
         </Link>
       </nav>
     </aside>

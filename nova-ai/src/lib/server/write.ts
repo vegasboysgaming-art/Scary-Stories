@@ -5,12 +5,14 @@ import { supportsWebSearch } from "@/lib/ai/registry";
 import { emptyUsage, type ToolOutcome } from "@/lib/ai/types";
 import { searchWeb, webSearchTool } from "@/lib/ai/web-search";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { FEATURES } from "@/lib/plans";
 import { adminClient } from "@/lib/supabase/admin";
 import type { AttachmentRef, MessageStatus, Profile, Source, StreamEvent } from "@/lib/types";
 import { getPlan } from "./billing";
 import { checkLimits, chooseModel, creditsForCost, holdReply, recordUsage, settleCredits, withinPlan } from "./chat";
 import { buildTurns, estimateTokens } from "./context";
 import { ApiError, logError, must } from "./http";
+import { locked, rankWith } from "./quality";
 import { getSettings, getUsableModels, requireTool } from "./settings";
 import { readPage } from "./web-page";
 
@@ -100,7 +102,8 @@ export async function prepareWrite(supabase: SupabaseClient, profile: Profile, i
   const settings = tool ? await requireTool(tool) : await getSettings();
   const models = await getUsableModels();
   if (!models.length) throw new ApiError(503, "This tool needs an AI model before it can be used.", "setup");
-  const { rank } = await getPlan(profile);
+  const { rank, features } = await getPlan(profile);
+  if (input.mode === "cast" && !features.includes("story_voices")) throw locked(FEATURES.story_voices.label, await rankWith("story_voices"), FEATURES.story_voices.gain);
   let model = chooseModel(models, rank, input.modelId, profile.default_model_id, settings.default_model_id);
   // A quick, cheap model is plenty for polishing a prompt.
   if (input.tool === "prompt") model = models.find((m) => m.id === settings.utility_model_id) ?? model;

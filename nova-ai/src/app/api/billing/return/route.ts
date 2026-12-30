@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/server/auth";
 import { stripeClient, syncSubscription } from "@/lib/server/billing";
 import { logError } from "@/lib/server/http";
 
-/** Stripe sends people here after paying. Checks the payment itself, so Pro starts without waiting for the webhook. */
+/** Stripe sends people here after paying. Checks the payment itself, so the plan starts without waiting for the webhook. */
 export async function GET(request: Request) {
   try {
     const { profile } = await requireUser();
@@ -16,5 +16,5 @@ export async function GET(request: Request) {
   } catch (error) {
     await logError("billing", error);
   }
-  return NextResponse.redirect(new URL("/chat?plan=updated", brand.url));
+  return NextResponse.redirect(new URL("/plans?plan=updated", brand.url));
 }

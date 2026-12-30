@@ -34,6 +34,8 @@ const Input = z.object({
   emotion: z.enum(EMOTIONS).optional(),
   pitch: z.number().min(-8).max(8).optional(),
   effect: z.enum(VOICE_EFFECTS).optional(),
+  voiceName: z.string().max(60).optional(),
+  pronunciations: z.array(z.object({ from: z.string().trim().max(60), to: z.string().trim().max(60) })).max(40).optional(),
   /** A saved character to speak as. Replaces every other voice setting. */
   character: z.uuid().optional(),
   lyrics: z.string().max(5000).optional(),
@@ -147,8 +149,8 @@ export const POST = route("generate", async (request) => {
     if (task === "speech" && !choice) {
       const live = input.voice ? [] : await voicesFor(model);
       choice = {
-        model: model.id, voice: input.voice ?? live[0]?.id ?? "", voiceName: "", directions: input.directions ?? "", emotion: input.emotion ?? "",
-        speed: input.speed ?? 1, pitch: input.pitch ?? 0, effect: input.effect ?? "", pronunciations: [],
+        model: model.id, voice: input.voice ?? live[0]?.id ?? "", voiceName: input.voiceName ?? "", directions: input.directions ?? "", emotion: input.emotion ?? "",
+        speed: input.speed ?? 1, pitch: input.pitch ?? 0, effect: input.effect ?? "", pronunciations: input.pronunciations ?? [],
       };
       await checkVoice(model, choice.voice, user.id);
     }

@@ -2,13 +2,10 @@
 
 import clsx from "clsx";
 import {
-  Ellipsis, LogOut, PanelLeftClose, Pencil, Pin, PinOff, Search, Settings, Share, Shield, SquarePen, Trash2,
+  ArrowLeft, Ellipsis, PanelLeftClose, Pencil, Pin, PinOff, Share, SquarePen, Trash2,
 } from "lucide-react";
-import Link from "next/link";
 import { memo, useMemo, useState } from "react";
-import { Wordmark } from "@/components/logo";
 import { ConfirmDialog, IconButton, Menu } from "@/components/ui";
-import { createClient } from "@/lib/supabase/client";
 import type { Conversation } from "@/lib/types";
 import { goTo, useApp, useAppStore } from "@/store/app";
 
@@ -123,26 +120,28 @@ const Row = memo(function Row({ conversation, active, busy }: { conversation: Co
   );
 });
 
-export function Sidebar({ activeId }: { activeId: string | null }) {
+export function Sidebar({ activeId, onTools }: { activeId: string | null; onTools?: () => void }) {
   const store = useAppStore();
   const conversations = useApp((s) => s.conversations);
   const chats = useApp((s) => s.chats);
   const more = useApp((s) => s.more);
-  const profile = useApp((s) => s.profile);
   // "Today" depends on the visitor's time zone, which the server doesn't know.
   const hydrated = useApp((s) => s.hydrated);
   const groups = useMemo(() => (hydrated ? groupByDate(conversations) : []), [hydrated, conversations]);
   const [loadingMore, setLoadingMore] = useState(false);
   const open = useOpenChat();
   const set = store.getState().set;
-  const name = profile.display_name || profile.email.split("@")[0];
 
   return (
     <div className="flex h-full w-full flex-col bg-panel pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <div className="flex h-14 items-center justify-between pr-2 pl-3.5">
-        <a href="/chat" onClick={(e) => open(e, "/chat")} className="rounded-lg">
-          <Wordmark />
-        </a>
+        {onTools ? (
+          <button type="button" onClick={onTools} className="flex h-9 items-center gap-2 rounded-lg px-1.5 font-medium text-ink-2 hover:text-ink">
+            <ArrowLeft size={17} /> All tools
+          </button>
+        ) : (
+          <h2 className="font-display text-lg font-semibold">Chats</h2>
+        )}
         <IconButton label="Close sidebar" onClick={() => set({ sidebarOpen: false, drawerOpen: false })}>
           <PanelLeftClose size={18} />
         </IconButton>
@@ -155,14 +154,6 @@ export function Sidebar({ activeId }: { activeId: string | null }) {
         >
           <SquarePen size={17} className="text-accent" /> New chat
         </a>
-        <button
-          type="button"
-          onClick={() => set({ searchOpen: true, drawerOpen: false })}
-          className="flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-ink-2 hover:bg-ink/5 hover:text-ink"
-        >
-          <Search size={17} /> Search chats
-          <kbd className="ml-auto font-sans text-xs text-ink-3 max-md:hidden">Ctrl K</kbd>
-        </button>
       </div>
       <nav aria-label="Chats" className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {!conversations.length && <p className="px-2.5 pt-4 text-sm text-ink-3">Your chats will be saved here.</p>}
@@ -189,39 +180,6 @@ export function Sidebar({ activeId }: { activeId: string | null }) {
           </button>
         )}
       </nav>
-      <div className="border-t border-line p-2">
-        <Menu
-          label="Account"
-          width={240}
-          trigger={(p) => (
-            <button {...p} type="button" className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left hover:bg-ink/5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent uppercase">
-                {name[0]}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-[15px] leading-tight font-medium">{name}</span>
-                <span className="block truncate text-[13px] text-ink-3">{profile.email}</span>
-              </span>
-            </button>
-          )}
-          items={[
-            { label: "Settings", icon: <Settings size={16} />, onSelect: () => set({ settings: "general", drawerOpen: false }) },
-            {
-              label: "Sign out",
-              icon: <LogOut size={16} />,
-              onSelect: async () => {
-                await createClient().auth.signOut({ scope: "local" });
-                window.location.href = "/login";
-              },
-            },
-          ]}
-        />
-        {profile.role === "admin" && (
-          <Link href="/admin" prefetch={false} className="mt-0.5 flex h-9 items-center gap-2.5 rounded-lg px-3 text-[15px] text-ink-2 hover:bg-ink/5 hover:text-ink">
-            <Shield size={16} /> Admin dashboard
-          </Link>
-        )}
-      </div>
     </div>
   );
 }

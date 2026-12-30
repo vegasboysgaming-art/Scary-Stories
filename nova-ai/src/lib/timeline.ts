@@ -18,6 +18,20 @@ export function qualityName(width: number, height: number) {
 }
 
 const seconds = z.number().min(0).max(3600);
+const AudioItem = z.object({
+  id: z.uuid(),
+  title: z.string().max(200).default(""),
+  track: z.enum(["voice", "music", "sound"]),
+  at: seconds,
+  from: seconds.default(0),
+  to: seconds,
+  volume: z.number().min(0).max(2).default(1),
+  fade: z.number().min(0).max(10).default(0),
+  loop: z.boolean().default(false),
+  tempo: z.number().min(0.5).max(2).default(1),
+});
+/** Sound on its own, with no picture. */
+export const Mix = z.array(AudioItem).min(1, "Add at least one recording.").max(300);
 export const Timeline = z.object({
   aspect: z.enum(ASPECTS),
   height: z.union([z.literal(480), z.literal(720), z.literal(1080)]),
@@ -40,22 +54,7 @@ export const Timeline = z.object({
     )
     .min(1, "Add at least one clip.")
     .max(120),
-  audio: z
-    .array(
-      z.object({
-        id: z.uuid(),
-        title: z.string().max(200).default(""),
-        track: z.enum(["voice", "music", "sound"]),
-        at: seconds,
-        from: seconds.default(0),
-        to: seconds,
-        volume: z.number().min(0).max(2).default(1),
-        fade: z.number().min(0).max(10).default(0),
-        loop: z.boolean().default(false),
-        tempo: z.number().min(0.5).max(2).default(1),
-      }),
-    )
-    .max(300),
+  audio: z.array(AudioItem).max(300),
   texts: z
     .array(
       z.object({
@@ -76,7 +75,7 @@ export const Timeline = z.object({
 });
 export type Timeline = z.infer<typeof Timeline>;
 export type Clip = Timeline["clips"][number];
-export type AudioItem = Timeline["audio"][number];
+export type AudioItem = z.infer<typeof AudioItem>;
 
 export const TRANSITION = 0.5;
 const long = (c: Clip) => Math.max(0.1, c.to - c.from);

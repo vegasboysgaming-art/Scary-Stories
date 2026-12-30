@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowDown, Menu as MenuIcon, PanelLeftOpen, Share, SquarePen } from "lucide-react";
+import { ArrowDown, Download, Menu as MenuIcon, PanelLeftOpen, Share, SquarePen } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Mark } from "@/components/logo";
-import { Button, IconButton, Loading } from "@/components/ui";
+import { Button, IconButton, Loading, Menu } from "@/components/ui";
 import { brand } from "@/config/brand";
 import { newId } from "@/lib/api";
 import { pathTo, siblingsOf } from "@/lib/tree";
@@ -115,9 +115,9 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
     <>
     {spent && (
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent bg-accent-soft px-4 py-2.5 text-left text-[15px]">
-        <span>{plan.plan === "pro" ? "You’ve used this period’s Pro allowance." : "You’ve used your free allowance."}</span>
-        <Button size="sm" onClick={() => set({ settings: "plan" })}>
-          {plan.plan === "pro" ? "See plan" : "Get Pro"}
+        <span>You’ve used your {plan.plan_name} credits for this month.</span>
+        <Button size="sm" onClick={() => goTo("/plans")}>
+          See plans
         </Button>
       </div>
     )}
@@ -155,6 +155,21 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
           </IconButton>
         )}
         <p className="min-w-0 flex-1 truncate px-2 text-[15px] font-medium">{conversationId ? title : ""}</p>
+        {conversationId && path.length > 0 && !streaming && (
+          <Menu
+            label="Export chat"
+            align="end"
+            trigger={(p) => (
+              <IconButton {...p} label="Export chat">
+                <Download size={18} />
+              </IconButton>
+            )}
+            items={[
+              { label: "As a document", detail: "Markdown", onSelect: () => window.location.assign(`/api/conversations/${conversationId}/export?format=md`) },
+              { label: "As data", detail: "JSON", onSelect: () => window.location.assign(`/api/conversations/${conversationId}/export?format=json`) },
+            ]}
+          />
+        )}
         {conversationId && path.length > 0 && !streaming && sharing && (
           <IconButton label="Share chat" onClick={() => set({ shareId: conversationId })}>
             <Share size={18} />

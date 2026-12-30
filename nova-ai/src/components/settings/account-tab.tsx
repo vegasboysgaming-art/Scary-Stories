@@ -34,7 +34,7 @@ export function AccountTab() {
           void run("email", async () => {
             const { error } = await createClient().auth.updateUser(
               { email },
-              { emailRedirectTo: `${window.location.origin}/auth/callback?next=/chat` },
+              { emailRedirectTo: `${window.location.origin}/auth/callback?next=/home` },
             );
             if (error) throw error;
             toast("Check your inbox to confirm the change.");

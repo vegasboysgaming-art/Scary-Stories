@@ -5,9 +5,9 @@ import { MEDIA_PROVIDERS, mediaReady } from "@/lib/media/registry";
 import type { MediaModel, MediaOutput, MediaRequest, MediaResult } from "@/lib/media/types";
 import { adminClient } from "@/lib/supabase/admin";
 import { fullDate } from "@/lib/format";
-import type { Timeline } from "@/lib/timeline";
+import type { AudioItem, Timeline } from "@/lib/timeline";
 import type { Creation, MediaKind, MediaModelOption, MediaTask, PlanStatus, Profile } from "@/lib/types";
-import { editSound, measure, render, reshape, soundOf, type SoundEdit } from "./ffmpeg";
+import { editSound, measure, mixSound, render, reshape, soundOf, type SoundEdit } from "./ffmpeg";
 import { ApiError, logError, must } from "./http";
 
 export const CREATIONS = "creations";
@@ -51,6 +51,7 @@ export interface JobRow {
 export type LocalJob =
   | { do: "sound"; id: string; edit: SoundEdit }
   | { do: "render"; timeline: Timeline }
+  | { do: "mix"; audio: AudioItem[] }
   | { do: "reshape"; id: string; size: [number, number]; fps?: number; fit: "cover" | "contain" }
   | { do: "film"; step: "shot" | "preview" | "cut" | "final" };
 /** A request with its files left in storage. */
@@ -116,6 +117,7 @@ async function runLocal(row: JobRow, job: LocalJob): Promise<MediaResult> {
     const files = await filesOf(row.user_id, [...job.timeline.clips, ...job.timeline.audio].map((x) => x.id));
     return { state: "done", output: { bytes: await render(job.timeline, files) } };
   }
+  if (job.do === "mix") return { state: "done", output: { bytes: await mixSound(job.audio, await filesOf(row.user_id, job.audio.map((x) => x.id))) } };
   const [bytes] = (await filesOf(row.user_id, [job.id])).values();
   return { state: "done", output: { bytes: job.do === "sound" ? await editSound(bytes, job.edit) : await reshape(bytes, job) } };
 }

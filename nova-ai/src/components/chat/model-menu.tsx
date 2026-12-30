@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronDown, Gauge } from "lucide-react";
+import { ChevronDown, Gauge, Lock } from "lucide-react";
 import { Menu } from "@/components/ui";
+import { RANK_NAMES } from "@/lib/plans";
 import type { Effort } from "@/lib/types";
 import { useApp, useAppStore } from "@/store/app";
 
@@ -20,6 +21,7 @@ export function useModel() {
 export function ModelMenu() {
   const store = useAppStore();
   const models = useApp((s) => s.models);
+  const rank = useApp((s) => s.plan.rank);
   const model = useModel();
   if (!model) return null;
   return (
@@ -34,9 +36,10 @@ export function ModelMenu() {
       )}
       items={models.map((m) => ({
         label: m.name,
-        detail: m.description || undefined,
+        detail: m.rank > rank ? `Comes with ${RANK_NAMES[m.rank]}` : m.description || undefined,
+        icon: m.rank > rank ? <Lock size={15} /> : undefined,
         selected: m.id === model.id,
-        onSelect: () => store.getState().set({ modelId: m.id }),
+        onSelect: () => store.getState().set(m.rank > rank ? { upgrade: { what: m.name, gain: m.description, rank: m.rank } } : { modelId: m.id }),
       }))}
     />
   );
