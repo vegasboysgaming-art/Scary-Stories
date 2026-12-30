@@ -1,0 +1,409 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/jetbrains-mono";
+@import "katex/dist/katex.min.css";
+
+/* Hide things until hover only on devices that can hover; touch screens would never reveal them. */
+@custom-variant can-hover (@media (hover: hover));
+
+/* Colours come from supernova remnants: oxygen glows teal, hydrogen glows red. */
+:root {
+  color-scheme: light;
+  --bg: #fafcfb;
+  --panel: #f0f4f3;
+  --raised: #ffffff;
+  --ink: #10191a;
+  --ink-2: #465456;
+  --ink-3: #5f6d6f;
+  --line: #d9e1e0;
+  --line-strong: #b9c5c4;
+  --accent: #08705f;
+  --accent-soft: #dcefeb;
+  --on-accent: #ffffff;
+  --ember: #c23e22;
+  --ember-soft: #fbe7e1;
+  --bubble: #e3eeec;
+  --code: #f1f5f4;
+  --chart: #008a72;
+  --shadow: 0 1px 2px rgb(16 25 26 / 0.05), 0 8px 28px -8px rgb(16 25 26 / 0.14);
+  --hl-keyword: #a3341b;
+  --hl-string: #08705f;
+  --hl-number: #8a4b00;
+  --hl-title: #1c5a9c;
+  --hl-comment: #5f6d6f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b1012;
+    --panel: #101719;
+    --raised: #172023;
+    --ink: #e8efee;
+    --ink-2: #a9b7b7;
+    --ink-3: #8a9999;
+    --line: #223033;
+    --line-strong: #3a4a4e;
+    --accent: #4fd6bf;
+    --accent-soft: #12302d;
+    --on-accent: #04211c;
+    --ember: #ff8263;
+    --ember-soft: #361a14;
+    --bubble: #162b2b;
+    --code: #0f1618;
+  --chart: #22b39a;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 36px -8px rgb(0 0 0 / 0.6);
+    --hl-keyword: #ff9478;
+    --hl-string: #7fe0cc;
+    --hl-number: #f3bd6a;
+    --hl-title: #8fc3ff;
+    --hl-comment: #8a9999;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1012;
+  --panel: #101719;
+  --raised: #172023;
+  --ink: #e8efee;
+  --ink-2: #a9b7b7;
+  --ink-3: #8a9999;
+  --line: #223033;
+  --line-strong: #3a4a4e;
+  --accent: #4fd6bf;
+  --accent-soft: #12302d;
+  --on-accent: #04211c;
+  --ember: #ff8263;
+  --ember-soft: #361a14;
+  --bubble: #162b2b;
+  --code: #0f1618;
+  --chart: #22b39a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 36px -8px rgb(0 0 0 / 0.6);
+  --hl-keyword: #ff9478;
+  --hl-string: #7fe0cc;
+  --hl-number: #f3bd6a;
+  --hl-title: #8fc3ff;
+  --hl-comment: #8a9999;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-ember: var(--ember);
+  --color-ember-soft: var(--ember-soft);
+  --color-bubble: var(--bubble);
+  --color-code: var(--code);
+  --color-chart: var(--chart);
+  --shadow-float: var(--shadow);
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  dialog::backdrop {
+    background: rgb(5 10 11 / 0.55);
+  }
+}
+
+@layer components {
+  .field {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--raised);
+    padding: 0.55rem 0.75rem;
+    /* 16px stops iOS from zooming the page when a field is focused. */
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  @media (min-width: 640px) {
+    .field {
+      font-size: 15px;
+    }
+  }
+  .field::placeholder {
+    color: var(--ink-3);
+  }
+  .field:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+
+/* ── Logo and thinking animation ── */
+.mark-shell,
+.mark-core {
+  transform-box: view-box;
+  transform-origin: center;
+}
+.mark-live .mark-outer {
+  animation: spin 2.8s linear infinite;
+}
+.mark-live .mark-inner {
+  animation: spin 1.9s linear infinite reverse;
+}
+.mark-live .mark-core {
+  animation: core 1.4s ease-in-out infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes core {
+  50% {
+    transform: scale(1.45);
+  }
+}
+.shimmer {
+  background: linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%) 100% 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.8s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -50% 0;
+  }
+}
+.rise {
+  animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.fade {
+  animation: fade 0.16s ease-out both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .shimmer {
+    color: var(--ink-2);
+    background: none;
+  }
+}
+
+/* ── Rendered Markdown ── */
+.prose-nova {
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.prose-nova > * > :first-child {
+  margin-top: 0;
+}
+.prose-nova p,
+.prose-nova ul,
+.prose-nova ol,
+.prose-nova blockquote,
+.prose-nova .table-scroll,
+.prose-nova .katex-display {
+  margin: 0.85em 0;
+}
+.prose-nova h1,
+.prose-nova h2,
+.prose-nova h3,
+.prose-nova h4 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  line-height: 1.3;
+  margin: 1.5em 0 0.5em;
+  text-wrap: balance;
+}
+.prose-nova h1 {
+  font-size: 1.45em;
+}
+.prose-nova h2 {
+  font-size: 1.25em;
+}
+.prose-nova h3 {
+  font-size: 1.1em;
+}
+.prose-nova ul,
+.prose-nova ol {
+  padding-left: 1.5em;
+}
+.prose-nova ul {
+  list-style: disc;
+}
+.prose-nova ol {
+  list-style: decimal;
+}
+.prose-nova li {
+  margin: 0.3em 0;
+}
+.prose-nova li::marker {
+  color: var(--ink-3);
+}
+.prose-nova li > p {
+  margin: 0.35em 0;
+}
+.prose-nova ul.contains-task-list {
+  list-style: none;
+  padding-left: 0.25em;
+}
+.prose-nova a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.prose-nova strong {
+  font-weight: 650;
+}
+.prose-nova blockquote {
+  border-left: 3px solid var(--line-strong);
+  padding-left: 1em;
+  color: var(--ink-2);
+}
+.prose-nova hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.8em 0;
+}
+.prose-nova .table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.prose-nova table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93em;
+  overflow-wrap: normal;
+}
+.prose-nova th,
+.prose-nova td {
+  padding: 0.55em 0.85em;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.prose-nova th {
+  font-weight: 600;
+  background: var(--panel);
+}
+.prose-nova tr:last-child td {
+  border-bottom: 0;
+}
+.prose-nova :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0.1em 0.35em;
+}
+.prose-nova .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2em 0;
+}
+.code-body {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-name,
+.hljs-meta .hljs-keyword {
+  color: var(--hl-keyword);
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-template-tag,
+.hljs-selector-attr {
+  color: var(--hl-string);
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-attr,
+.hljs-variable,
+.hljs-template-variable {
+  color: var(--hl-number);
+}
+.hljs-title,
+.hljs-section,
+.hljs-built_in,
+.hljs-type,
+.hljs-attribute,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: var(--hl-title);
+}
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+  color: var(--hl-comment);
+}
+.hljs-deletion {
+  color: var(--ember);
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 700;
+}
