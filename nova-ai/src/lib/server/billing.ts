@@ -53,7 +53,7 @@ export async function getPlan(profile: Pick<Profile, "id" | "role" | "email">): 
     storage_used: Number(rest.storage_used),
     limit: admin ? null : credit_limit,
     ...(admin ? { limits: [], resets: null } : {}),
-    ...(admin ? { rank: 9, storage_limit_mb: null, features: Object.keys(FEATURES) as PlanStatus["features"], max_batch: 4, max_parallel: 20, priority: 100, max_output: null } : {}),
+    ...(admin ? { rank: 9, storage_limit_mb: null, features: Object.keys(FEATURES) as PlanStatus["features"], max_batch: 4, max_parallel: 20, priority: 100, max_output: null, plan_name: "Administrator" } : {}),
     ...(top ? { plan: top.id, plan_name: top.name, complimentary: true, payment_problem: false, owner: true } : {}),
   };
 }

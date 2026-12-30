@@ -1,16 +1,19 @@
 # NOVA AI
 
-An AI assistant platform: streaming chat, files, web search, memory, sharing and an admin dashboard.
-Next.js, React, TypeScript, Tailwind and Supabase, with a choice of AI providers.
+One AI studio on the web: chat, films, images, voices, music, code, research and documents, with accounts, plans, a community and an
+admin dashboard. Built with Next.js, React, TypeScript, Tailwind and Supabase. It installs like an app from the browser, and `mobile/` holds the iPhone project.
+
+To put it in front of people, including search engines and the app stores, see [docs/publishing.md](docs/publishing.md).
 
 ## What you need
 
 | Account | Why | Cost |
 | --- | --- | --- |
 | [Supabase](https://supabase.com) | Sign-in, database and file storage | Free tier is enough to start |
-| One AI provider, e.g. [Anthropic](https://platform.claude.com/settings/keys) | Writes the answers | Pay per use; add billing credit |
+| One AI provider, e.g. [Anthropic](https://platform.claude.com/settings/keys) | Writes answers, stories, code and research | Pay per use; add billing credit |
+| [fal](https://fal.ai/dashboard/keys) | Makes images, video, voices, lip sync, sound and music. One key covers every studio | Pay per use; add billing credit |
 | [Vercel](https://vercel.com) | Hosting, when you go live | Check that its plan terms fit your use |
-| [Stripe](https://dashboard.stripe.com/register) | Takes payment for Pro. Optional: without it, people get the free allowance only | A fee per payment |
+| [Stripe](https://dashboard.stripe.com/register) | Takes payment for plans. Optional: without it, nothing is sold | A fee per payment |
 | An email sender, e.g. [Resend](https://resend.com) | Confirmation and reset emails, when you go live | Free tiers exist |
 
 You also need Node.js 22 or newer.
@@ -19,7 +22,7 @@ You also need Node.js 22 or newer.
 
 1. **Create a Supabase project.**
 2. **Create the database.** In Supabase, open **SQL Editor** and run each file in `supabase/migrations` once, in this order:
-   `20261230000000_init.sql`, then `20261231000000_plans.sql`.
+   `20261230000000_init.sql`, `20261231000000_plans.sql`, then `20270101000000_studio.sql`.
 3. **Set the sign-in addresses.** Under **Authentication → URL Configuration**, set the Site URL to
    `http://localhost:3000` and add the redirect URL `http://localhost:3000/**`.
    Under **Authentication → Sign In / Providers → Email**, keep "Confirm email" on and set the minimum password length to 8.
@@ -31,6 +34,8 @@ You also need Node.js 22 or newer.
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys |
    | `SUPABASE_SECRET_KEY` | Same page. Server only; it bypasses all access rules |
    | `ANTHROPIC_API_KEY` (or another provider's) | The provider's API keys page |
+   | `FAL_KEY` | fal → Dashboard → Keys |
+   | `OWNER_EMAIL` | The address you'll sign up with |
 
    `.env.local` is ignored by git. Never put a secret in a variable starting with `NEXT_PUBLIC_`: those are sent to browsers.
 5. **Start it.**
@@ -40,32 +45,51 @@ You also need Node.js 22 or newer.
    npm run dev
    ```
 
-6. **Make yourself the administrator.** Create an account at http://localhost:3000, confirm the email, then run:
+6. **Become the owner.** Sign up at http://localhost:3000 with the address in `OWNER_EMAIL` and confirm the email. "Admin dashboard" appears in the
+   sidebar. Then use **Admin → Chat models → Test** to check your key, and **Admin → Connections** to see what is set up.
 
-   ```bash
-   npm run make-admin -- you@example.com
-   ```
+A studio whose provider has no key says so. Nothing is ever faked.
 
-   Reload, and "Admin dashboard" appears in the sidebar. Open **Admin → Models** and press **Test** next to a model to check your key.
+## The owner
 
-## Free allowance and Pro
+The confirmed account with the address in `OWNER_EMAIL` is always an administrator, and no other administrator can demote, suspend or delete it.
+It has the top plan for free: every tool, model and size, with no credit, hourly or storage limits, and it is never sent to a checkout.
+You still pay the AI providers for what you make. `npm run make-admin -- someone@example.com` makes other administrators.
 
-Each person gets a small free allowance, once, sized for about one creation (3,000 tokens the model writes, including its thinking).
-After that they need Pro, which has a larger allowance that refills each billing period (300,000 tokens). Change both in
-**Admin → Settings**. A reply that crosses the limit is allowed to finish. Administrators aren't limited, and **Admin → Users**
-can give someone Pro for free. Signing up again with the same email address doesn't refill the free allowance; a different address does.
+## Plans and limits
 
-To sell Pro, start in Stripe's test mode:
+Everything is measured in credits. A plan can have a limit for any **5-hour session**, for a **week** and for a **month**, or none of them. The session and the
+week start with the first thing someone makes, and refill 5 hours and 7 days later.
 
-1. **Product catalog → Add product.** Give it a recurring monthly price of your choice. Copy the price's ID (`price_…`) into `STRIPE_PRICE_ID`.
-2. **Developers → API keys.** Copy the secret key into `STRIPE_SECRET_KEY`.
-3. **Developers → Webhooks → Add endpoint.** Use `https://your-domain/api/stripe/webhook` and select `customer.subscription.created`,
+| | Free | Pro | Creator | Ultra |
+| --- | --- | --- | --- | --- |
+| Every 5 hours | | 500 | 2,500 | 5,000 |
+| A week | | 1,000 | 5,000 | 12,000 |
+| A month | 150 | | | |
+
+A 15-second 480p film takes roughly 140 credits on Free. A film that reaches a 5-hour limit pauses and can be carried on later.
+All of this can be changed in **Admin → Plans**, and what each model costs in **Admin → Media models**. **The numbers are starting points, not provider prices.**
+Compare them with your provider bills before you choose prices.
+
+The database checks every limit before anything is sent to a provider, holds the credits, and gives them back if it fails. Signing up again with the same
+address doesn't refill the free allowance; a different address does.
+
+To sell plans, start in Stripe's test mode:
+
+1. **Developers → API keys.** Copy the secret key into `STRIPE_SECRET_KEY`.
+2. **Developers → Webhooks → Add endpoint.** Use `https://your-domain/api/stripe/webhook` and select `customer.subscription.created`,
    `customer.subscription.updated` and `customer.subscription.deleted`. Copy its signing secret (`whsec_…`) into `STRIPE_WEBHOOK_SECRET`.
-4. **Settings → Billing → Customer portal.** Save it once, with cancelling and changing cards allowed.
-5. Set `NEXT_PUBLIC_SITE_URL` to your real address, redeploy, and subscribe with Stripe's test card `4242 4242 4242 4242`.
-6. Repeat steps 1 to 4 in live mode and swap in the live values.
+3. **Settings → Billing → Customer portal.** Save it once, with cancelling, changing cards and switching between your plans allowed.
+4. Redeploy, then set each price in **Admin → Plans → Set price**. No prices are filled in for you.
+5. Subscribe with Stripe's test card `4242 4242 4242 4242`. Then swap in the live keys and set the prices again.
 
-Check that the Pro price covers what the allowance could cost you with your AI provider, including what the model reads.
+## How a film is made
+
+1. A chat model writes the story, the cast and a storyboard, which you can edit.
+2. Each character and place gets a reference picture, so they look the same in every scene.
+3. Every scene is filmed at 480p, or the smallest size the connected model has.
+4. Voices are recorded, one steady voice per character, and lips are matched to them. Sound and music go on.
+5. The finished cut is upscaled to the size you chose, up to real 4K on Ultra. You can also stop at 480p, watch it, and press **Upscale** afterwards.
 
 ## Go live on Vercel
 
@@ -77,13 +101,17 @@ Check that the Pro price covers what the allowance could cost you with your AI p
 5. In **Admin → Settings**, set a monthly budget. Also set a spending limit with your AI provider: the app's figure is an estimate,
    and replies already in progress when the budget is reached will finish.
 
-Replies can take up to 5 minutes; check that your Vercel plan allows functions to run that long.
+6. Set `CRON_SECRET` to any long random text. `vercel.json` then finishes films whose owner closed the page, once a day. On a Vercel plan that allows it,
+   change the schedule to `* * * * *` so that happens within a minute.
+
+Replies and film steps can take up to 5 minutes; check that your Vercel plan allows functions to run that long. Joining and exporting films runs ffmpeg on the
+server. This has been tested on Linux but not on Vercel, so try a long film there first. If it runs out of time or memory, use a host that runs containers.
 
 ## Changing things
 
 - **Name:** set `NEXT_PUBLIC_APP_NAME` and `NEXT_PUBLIC_ASSISTANT_NAME`, then rebuild. The logo is in `src/components/logo.tsx`
   and `src/app/icon.svg` (plus the PNG icons in `public/` and `src/app/apple-icon.png`). Colours are at the top of `src/app/globals.css`.
-- **AI provider:** set the provider's key, restart, then **Admin → Models → Add model → Look up**. Anthropic, OpenAI, Gemini,
+- **AI provider:** set the provider's key, restart, then **Admin → Chat models → Add model → Look up**. Anthropic, OpenAI, Gemini,
   OpenRouter and any OpenAI-compatible server are supported. Enter the prices too, or its cost will show as zero.
 - **Google sign-in:** in Google Cloud Console → **APIs & Services → Credentials**, create an OAuth client ID of type "Web application".
   Under **Authorized redirect URIs** add `https://YOUR-PROJECT.supabase.co/auth/v1/callback`, copied exactly from Supabase →
@@ -100,7 +128,7 @@ Replies can take up to 5 minutes; check that your Vercel plan allows functions t
 - Voice input uses the browser's own speech recognition, which may send audio to the browser's maker. Where there is none, it uses OpenAI
   if `OPENAI_API_KEY` is set. Reading aloud picks the most natural
   woman's voice the device has, falling back to its default; people can choose another in Settings → General.
-- Uploads: images, PDF, Word (.docx) and text or code files, up to 25 MB. Not Excel or PowerPoint; export those to CSV or PDF.
+- Uploads: images, PDF, Word (.docx) and text or code files, up to 25 MB. For Excel, use Import in a NOVA spreadsheet. PowerPoint can be exported to, not read.
 - Shared links are snapshots: later messages aren't added, and attached files are listed by name only.
 - Administrators see usage, not conversations. Anyone with access to the Supabase project can read the database.
 
@@ -110,7 +138,9 @@ Replies can take up to 5 minutes; check that your Vercel plan allows functions t
 | --- | --- |
 | `src/app/api` | Server routes; all AI calls and permission checks |
 | `src/lib/ai` | Provider adapters behind one `streamModel()` function |
-| `src/lib/server` | Chat pipeline, files, limits, authorisation |
+| `src/lib/server` | Chat, films, media jobs, limits, billing, authorisation |
+| `src/lib/media` | Image, video and audio providers |
+| `mobile` | The iPhone app project |
 | `src/components`, `src/store` | Interface and client state |
 | `supabase/migrations` | Tables, row-level security, storage rules |
 
@@ -123,4 +153,5 @@ npm run typecheck && npm run lint && npm test
 ```
 
 The database security tests need Docker and a local Supabase (`npx supabase start`) with its keys in `.env.local`; without that they are skipped.
-Provider tests run against a stand-in server (`tests/mock-provider.ts`), so they need no key and cost nothing. The app itself never uses it.
+Provider and film tests run against stand-in servers (`tests/mock-*.ts`), so they need no key and cost nothing. Don't run the app at the same time: both would
+take jobs from the same queue. The app itself never uses it.
