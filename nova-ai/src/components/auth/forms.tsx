@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button, Field } from "@/components/ui";
 import { authMessage } from "@/lib/auth-errors";
+import { useStoreApp } from "@/lib/store-app";
 import { createClient } from "@/lib/supabase/client";
 import { Notice } from "./auth-shell";
 
+// Google refuses to sign people in inside an app's own window, so the phone apps use email.
 const oauthProviders = (process.env.NEXT_PUBLIC_OAUTH_PROVIDERS ?? "")
   .split(",")
   .map((p) => p.trim().toLowerCase())
@@ -16,7 +18,8 @@ const oauthProviders = (process.env.NEXT_PUBLIC_OAUTH_PROVIDERS ?? "")
 const callback = (next: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
 function SocialButtons({ next, onError }: { next: string; onError: (message: string) => void }) {
-  if (!oauthProviders.length) return null;
+  const storeApp = useStoreApp();
+  if (!oauthProviders.length || storeApp) return null;
   return (
     <>
       <div className="grid gap-2">
@@ -166,6 +169,17 @@ export function SignupForm({ next }: { next: string }) {
         <Button type="submit" busy={form.busy} className="w-full">
           {form.busy ? "Creating account…" : "Create account"}
         </Button>
+        <p className="text-sm text-ink-3">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="underline underline-offset-3 hover:text-ink">
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-3 hover:text-ink">
+            privacy page
+          </Link>
+          , and that you’re at least 13.
+        </p>
       </form>
     </>
   );

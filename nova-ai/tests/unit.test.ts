@@ -35,7 +35,7 @@ describe("long conversations", () => {
 describe("redirects", () => {
   it("stays on this site", () => {
     expect(safeNext("/chat/1")).toBe("/chat/1");
-    for (const bad of ["//evil.com", "https://evil.com", "/\\evil.com", "javascript:alert(1)", null]) expect(safeNext(bad)).toBe("/chat");
+    for (const bad of ["//evil.com", "https://evil.com", "/\\evil.com", "javascript:alert(1)", null]) expect(safeNext(bad)).toBe("/home");
   });
   it("can't be fooled by characters browsers strip", () => {
     for (const bad of ["/\t/evil.com", "/\n/evil.com"]) {

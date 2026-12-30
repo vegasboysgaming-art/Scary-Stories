@@ -32,12 +32,18 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   await requireAdminPage();
   const requested = Number((await searchParams).days);
   const days = RANGES.includes(requested) ? requested : 30;
-  const [overview, settings, models] = await Promise.all([
+  const [overview, settings, models, tools, jobs, reports, offers] = await Promise.all([
     adminClient()
       .rpc("admin_overview", { p_days: days })
       .then((r) => must(r) as Overview),
     getSettings(),
     getAllModels(),
+    adminClient()
+      .rpc("admin_tools", { p_since: new Date(new Date().getTime() - days * 86_400_000).toISOString() })
+      .then((r) => must(r) as { kind: string; provider: string; requests: number; people: number; failures: number; cost: number }[]),
+    adminClient().from("creations").select("id", { count: "exact", head: true }).in("status", ["queued", "running"]),
+    adminClient().from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
+    adminClient().from("subscriptions").select("plan").in("status", ["active", "trialing", "past_due"]).then((r) => must(r) as { plan: string }[]),
   ]);
   const ready = models.filter((m) => m.enabled && isProviderConfigured(m.provider));
   const budget = settings.monthly_budget_usd;
@@ -136,10 +142,55 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         )}
       </div>
 
+      <p className="mt-4 text-[15px] text-ink-2">
+        {whole(offers.length)} paying {offers.length === 1 ? "subscriber" : "subscribers"}. {whole(jobs.count ?? 0)} {jobs.count === 1 ? "generation" : "generations"} in progress.{" "}
+        {reports.count ? (
+          <Link href="/admin/moderation" className="text-accent underline">
+            {whole(reports.count)} community {reports.count === 1 ? "report" : "reports"} to review
+          </Link>
+        ) : (
+          "No community reports waiting."
+        )}
+      </p>
+
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <DailyChart title="Messages per day" unit="count" data={overview.daily.map((d) => ({ day: d.day, value: d.requests }))} />
         <DailyChart title="Estimated cost per day" unit="usd" data={overview.daily.map((d) => ({ day: d.day, value: d.cost }))} />
       </div>
+
+      <section className="mt-8">
+        <h2 className="font-display mb-2.5 text-lg font-semibold">By tool</h2>
+        {tools.length ? (
+          <div className="overflow-x-auto rounded-2xl border border-line bg-raised">
+            <table className="w-full text-[15px]">
+              <thead className="text-left text-sm text-ink-2">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">Kind of work</th>
+                  <th className="px-4 py-2.5 font-medium">Provider</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Requests</th>
+                  <th className="px-4 py-2.5 text-right font-medium">People</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Failed</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Est. cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tools.map((t) => (
+                  <tr key={`${t.kind}/${t.provider}`} className="border-t border-line tabular-nums">
+                    <td className="px-4 py-2.5 first-letter:uppercase">{t.kind.replace(/_/g, " ")}</td>
+                    <td className="px-4 py-2.5 text-ink-2">{t.provider}</td>
+                    <td className="px-4 py-2.5 text-right">{whole(t.requests)}</td>
+                    <td className="px-4 py-2.5 text-right">{whole(t.people)}</td>
+                    <td className={clsx("px-4 py-2.5 text-right", t.failures > 0 && "text-ember")}>{whole(t.failures)}</td>
+                    <td className="px-4 py-2.5 text-right">{Number(t.cost) ? money(Number(t.cost)) : <span className="text-ink-3">Not priced</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-ink-3">Nothing has been made in this period.</p>
+        )}
+      </section>
 
       <section className="mt-8">
         <h2 className="font-display mb-2.5 text-lg font-semibold">Models</h2>
@@ -196,7 +247,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </section>
       )}
       <p className="mt-8 text-sm text-ink-3">
-        Costs are worked out from token counts and the prices on the Models page. Your provider’s invoice is the final word. Days are in UTC.
+        Costs are worked out from token counts and the prices you enter. Media models count as nothing until you add a price in Media models. Your provider’s invoice is the final word. Days are in UTC.
       </p>
     </>
   );

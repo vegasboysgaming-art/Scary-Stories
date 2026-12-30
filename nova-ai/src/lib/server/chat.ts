@@ -8,7 +8,6 @@ import { emptyUsage, type ToolDefinition, type ToolOutcome, type Usage } from "@
 import { searchWeb, webSearchTool } from "@/lib/ai/web-search";
 import { adminClient } from "@/lib/supabase/admin";
 import { fullDate } from "@/lib/format";
-import { RANK_NAMES } from "@/lib/plans";
 import { pathTo } from "@/lib/tree";
 import type { AppSettings, Effort, Memory, Message, MessageStatus, ModelRow, PlanStatus, Profile, Source, StreamEvent } from "@/lib/types";
 import { getPlan } from "./billing";

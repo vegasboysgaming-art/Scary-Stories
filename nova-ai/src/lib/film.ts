@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ASPECTS, captions, FRAME, starts, totalSeconds, type Clip, type Timeline } from "./timeline";
-import { bestResolution, creditCost, eligible, rankFor } from "./plans";
+import { creditCost, eligible, rankFor } from "./plans";
 import type { MediaModelOption, MediaTask, PlanStatus } from "./types";
 import { EMOTIONS, type VoiceChoice } from "./voices";
 
@@ -369,7 +369,7 @@ export function changedParts(before: Story, after: Story): string[] {
   for (const p of before.places) if (look || !same(p, after.places.find((x) => x.id === p.id))) parts.push(`place:${p.id}`);
   for (const s of before.scenes) {
     const now = after.scenes.find((x) => x.id === s.id);
-    const seen = ({ lines, sounds, next, title, ...rest }: Scene) => [rest, speaker({ lines })];
+    const seen = ({ lines, sounds: _sounds, next: _next, title: _title, ...rest }: Scene) => [rest, speaker({ lines })];
     if (!now || look || !same(seen(s), seen(now))) parts.push(`frame:${s.id}`, `scene:${s.id}`);
     if (!now || s.sounds !== now.sounds) parts.push(`sound:${s.id}`);
     if (!now || !same(s.lines.map((l) => [l.id, l.pause]), now.lines.map((l) => [l.id, l.pause]))) parts.push(`shot:${s.id}`);

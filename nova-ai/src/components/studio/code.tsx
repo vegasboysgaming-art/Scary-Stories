@@ -46,7 +46,7 @@ export function CodePage({ id }: { id: string | null }) {
   return (
     <Page title="Coding" intro="Describe what you want. NOVA writes the files, you see them run, and everything stays editable.">
       <div className="grid gap-3 sm:grid-cols-3">
-        {STARTS.map((s) => <button key={s.name} type="button" onClick={() => create(s)} className="rounded-2xl border border-line bg-raised p-5 text-left transition-colors hover:border-accent"><Plus size={18} className="mb-6 text-accent" /><span className="font-display block text-lg font-semibold">{s.name}</span><span className="text-[15px] text-ink-2">{s.about}</span></button>)}
+        {STARTS.map((s) => <button key={s.name} type="button" onClick={() => create(s)} className="rounded-2xl border border-line bg-raised flex flex-col p-5 text-left transition-colors hover:border-accent"><Plus size={18} className="mb-6 text-accent" /><span className="font-display block text-lg font-semibold">{s.name}</span><span className="text-[15px] text-ink-2">{s.about}</span></button>)}
       </div>
       {items && items.length > 0 && (
         <section className="mt-10">

@@ -85,7 +85,7 @@ describe.skipIf(!local)("database security", () => {
   });
 
   it("can't make yourself an administrator, lift a limit or a suspension", async () => {
-    for (const patch of [{ role: "admin" }, { status: "active" }, { daily_message_limit: 9999 }, { free_tokens_used: 0 }, { complimentary_pro: true }, { free_reply_until: null }]) {
+    for (const patch of [{ role: "admin" }, { status: "active" }, { daily_message_limit: 9999 }, { granted_plan: "ultra" }]) {
       expect((await bob.from("profiles").update(patch).eq("id", bobId)).error).not.toBeNull();
     }
     expect((await admin.from("profiles").select("role").eq("id", bobId).single()).data).toEqual({ role: "user" });
@@ -93,7 +93,7 @@ describe.skipIf(!local)("database security", () => {
 
   it("keeps platform tables and admin functions private", async () => {
     for (const client of [bob, anon]) {
-      for (const table of ["models", "app_settings", "usage_events", "error_logs", "audit_log", "rate_limits", "subscriptions", "free_allowances"]) {
+      for (const table of ["models", "app_settings", "usage_events", "error_logs", "audit_log", "rate_limits", "subscriptions", "plans", "credit_charges", "media_models", "public_profiles", "posts", "post_likes", "post_comments", "follows", "reports"]) {
         expect((await client.from(table).select("*")).error, table).not.toBeNull();
       }
       const calls: [string, object][] = [
@@ -102,8 +102,12 @@ describe.skipIf(!local)("database security", () => {
         ["admin_users", { p_search: "", p_limit: 5, p_offset: 0 }],
         ["month_spend", {}],
         ["plan_status", { p_user: aliceId }],
-        ["claim_reply", { p_user: bobId }],
-        ["settle_free_reply", { p_user: bobId, p_tokens: -5000 }],
+        ["hold_credits", { p_user: bobId, p_kind: "chat", p_amount: 0, p_count: 1, p_unlimited: true, p_reply: false }],
+        ["settle_credits", { p_charge: crypto.randomUUID(), p_amount: 0 }],
+        ["take_jobs", {}],
+        ["storage_used", { p_user: aliceId }],
+        ["admin_tools", { p_since: new Date().toISOString() }],
+        ["community_feed", { p_viewer: aliceId }],
         ["hit_rate_limit", { p_key: "x", p_window_seconds: 60, p_max: 5 }],
       ];
       for (const [name, args] of calls) expect((await client.rpc(name, args)).error, name).not.toBeNull();
@@ -131,23 +135,84 @@ describe.skipIf(!local)("database security", () => {
     expect(hits.filter((h) => h.data === true)).toHaveLength(5);
   });
 
+  const hold = async (p_user: string, p_amount: number, p_count = 1, p_reply = false) =>
+    (await admin.rpc("hold_credits", { p_user, p_kind: "test", p_amount, p_count, p_unlimited: false, p_reply })).data![0] as { outcome: string; ids: string[] | null };
+  const status = async (id: string) => (await admin.rpc("plan_status", { p_user: id })).data![0] as { plan: string; used: number; credit_limit: number };
+
+  it("never lets simultaneous requests spend more credits than there are", async () => {
+    const { credit_limit } = await status(bobId);
+    const each = Math.floor(credit_limit / 5);
+    const holds = await Promise.all(Array.from({ length: 15 }, () => hold(bobId, each)));
+    expect(holds.filter((h) => h.outcome === "ok")).toHaveLength(5);
+    expect(holds.filter((h) => h.outcome === "short")).toHaveLength(10);
+    const ids = holds.flatMap((h) => h.ids ?? []);
+    // Finishing the same job many times over charges once.
+    await Promise.all(ids.flatMap((id) => [1, 2, 3].map(() => admin.rpc("settle_credits", { p_charge: id, p_amount: 1 }))));
+    expect((await status(bobId)).used).toBe(5);
+    await admin.rpc("settle_credits", { p_charge: ids[0], p_amount: 0 });
+    expect((await status(bobId)).used).toBe(5);
+  });
+
+  it("never charges past zero when something costs more than expected", async () => {
+    const { credit_limit } = await status(bobId);
+    const { ids } = await hold(bobId, 10);
+    await admin.rpc("settle_credits", { p_charge: ids![0], p_amount: 10_000_000 });
+    expect((await status(bobId)).used).toBe(credit_limit);
+    expect((await hold(bobId, 1)).outcome).toBe("short");
+    expect((await admin.rpc("hold_credits", { p_user: bobId, p_kind: "test", p_amount: -50, p_count: 1, p_unlimited: false, p_reply: false })).error).not.toBeNull();
+  });
+
   it("lets a free account start only one reply at a time", async () => {
-    const claims = await Promise.all(Array.from({ length: 8 }, () => admin.rpc("claim_reply", { p_user: bobId })));
-    expect(claims.map((c) => c.data).sort()).toEqual([...Array(7).fill("busy"), "free"]);
-    await admin.rpc("settle_free_reply", { p_user: bobId, p_tokens: 0 });
-    expect((await admin.rpc("claim_reply", { p_user: bobId })).data).toBe("free");
-    await admin.rpc("settle_free_reply", { p_user: bobId, p_tokens: 0 });
+    const holds = await Promise.all(Array.from({ length: 8 }, () => hold(aliceId, 1, 1, true)));
+    expect(holds.map((h) => h.outcome).sort()).toEqual([...Array(7).fill("busy"), "ok"]);
+    await admin.rpc("settle_credits", { p_charge: holds.find((h) => h.ids)!.ids![0], p_amount: 0 });
+    expect((await hold(aliceId, 1, 1, true)).outcome).toBe("ok");
   });
 
   it("doesn't refill the free allowance for a new account on the same inbox", async () => {
     const name = `carol${Date.now()}`;
     const create = async (email: string) => (await admin.auth.admin.createUser({ email, email_confirm: true })).data.user!.id;
     const first = await create(`${name}@example.test`);
-    await admin.rpc("settle_free_reply", { p_user: first, p_tokens: 2_000_000_000 });
-    expect((await admin.rpc("claim_reply", { p_user: first })).data).toBe("spent");
+    const { ids } = await hold(first, 1);
+    await admin.rpc("settle_credits", { p_charge: ids![0], p_amount: 10_000_000 });
     await admin.auth.admin.deleteUser(first);
     const second = await create(`${name}+again@example.test`);
-    expect((await admin.rpc("claim_reply", { p_user: second })).data).toBe("spent");
+    expect((await hold(second, 1)).outcome).toBe("short");
     await admin.auth.admin.deleteUser(second);
+  });
+
+  it("keeps creations, folders, characters, voices, series and films to their owner", async () => {
+    const add = async (table: string, row: object) => {
+      const { data, error } = await admin.from(table).insert({ user_id: aliceId, ...row }).select("id").single();
+      expect(error, table).toBeNull();
+      return data!.id as string;
+    };
+    const folder = await add("folders", { name: "Secret" });
+    const creation = await add("creations", { kind: "document", title: "Secret", prompt: "", folder_id: folder });
+    const film = await add("films", { idea: "Secret", settings: {} });
+    const series = await add("series", { name: "Secret" });
+    const rows = { folders: folder, creations: creation, films: film, series };
+    for (const client of [bob, anon]) {
+      for (const [table, id] of Object.entries(rows)) {
+        expect((await client.from(table).select("id").eq("id", id)).data ?? [], table).toEqual([]);
+        await client.from(table).delete().eq("id", id);
+        await client.from(table).update({ title: "hacked", name: "hacked" }).eq("id", id);
+      }
+      for (const table of ["characters", "designed_voices"]) expect((await client.from(table).select("id").eq("user_id", aliceId)).data ?? [], table).toEqual([]);
+    }
+    for (const [table, id] of Object.entries(rows)) expect((await admin.from(table).select("id").eq("id", id)).data, table).toHaveLength(1);
+    expect((await alice.from("creations").select("id").eq("id", creation)).data).toHaveLength(1);
+    // Bob can't file his own work in Alice's folder either.
+    const { data: mine } = await admin.from("creations").insert({ user_id: bobId, kind: "document", title: "Mine", prompt: "" }).select("id").single();
+    expect((await bob.from("creations").update({ folder_id: folder }).eq("id", mine!.id)).error).not.toBeNull();
+  });
+
+  it("doesn't let people fake a creation, a saved voice, or what something cost", async () => {
+    expect((await bob.from("creations").insert({ user_id: bobId, kind: "image", title: "x", prompt: "", status: "ready", storage_path: `${aliceId}/file-1` })).error).not.toBeNull();
+    const { data: mine } = await admin.from("creations").insert({ user_id: bobId, kind: "document", title: "Mine", prompt: "" }).select("id").single();
+    for (const patch of [{ status: "ready" }, { storage_path: `${aliceId}/file-1` }, { user_id: aliceId }, { kind: "video" }]) expect((await bob.from("creations").update(patch).eq("id", mine!.id)).error, JSON.stringify(patch)).not.toBeNull();
+    expect((await bob.from("characters").insert({ user_id: bobId, name: "x", voice: {} })).error).not.toBeNull();
+    expect((await bob.from("films").insert({ user_id: bobId, idea: "x", settings: {} })).error).not.toBeNull();
+    expect((await bob.from("films").update({ status: "ready" }).eq("user_id", bobId)).error).not.toBeNull();
   });
 });

@@ -395,6 +395,8 @@ function StoryEditor({ story, cast, onClose, onDelete }: { story: Creation; cast
       if (c.status !== "ready" || used.current.has(c.id)) continue;
       used.current.add(c.id);
       const [kind, id] = key.split(":");
+      // Results arrive from the server, so this follows an outside change.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (kind === "line") setLine(id, { take: c.id, duration: c.duration ?? 1 });
       else setLine(id, { soundTake: c.id });
     }

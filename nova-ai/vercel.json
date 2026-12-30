@@ -1,4 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": { "src/app/api/chat/route.ts": { "supportsCancellation": true } }
+  "functions": {
+    "src/app/api/chat/route.ts": {
+      "supportsCancellation": true
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/jobs",
+      "schedule": "0 5 * * *"
+    }
+  ]
 }

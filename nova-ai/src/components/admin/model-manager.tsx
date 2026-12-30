@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Notice } from "@/components/auth/auth-shell";
 import { Button, ConfirmDialog, Dialog, Field, IconButton, Menu, Switch } from "@/components/ui";
 import { api, messageOf } from "@/lib/api";
+import { RANK_NAMES } from "@/lib/plans";
 import type { ModelRow, Provider } from "@/lib/types";
 import { useAdmin } from "./use-admin";
 
@@ -33,6 +34,7 @@ const blank = (provider: Provider): Draft => ({
   cache_read_price: 0,
   cache_write_price: 0,
   sort_order: 100,
+  min_rank: 0,
 });
 
 export function ModelManager({
@@ -248,8 +250,8 @@ function ModelForm({
         e.preventDefault();
         setBusy(true);
         // Send only editable columns; the row also carries timestamps.
-        const { id, provider, model_id, display_name, description, enabled, supports_vision, supports_tools, supports_effort, context_window, max_output_tokens, input_price, output_price, cache_read_price, cache_write_price, sort_order } = value;
-        const saved = await onSave({ id, provider, model_id, display_name, description, enabled, supports_vision, supports_tools, supports_effort, context_window, max_output_tokens, input_price, output_price, cache_read_price, cache_write_price, sort_order });
+        const { id, provider, model_id, display_name, description, enabled, supports_vision, supports_tools, supports_effort, context_window, max_output_tokens, input_price, output_price, cache_read_price, cache_write_price, sort_order, min_rank } = value;
+        const saved = await onSave({ id, provider, model_id, display_name, description, enabled, supports_vision, supports_tools, supports_effort, context_window, max_output_tokens, input_price, output_price, cache_read_price, cache_write_price, sort_order, min_rank });
         setBusy(false);
         if (saved) onClose();
       }}
@@ -326,7 +328,20 @@ function ModelForm({
         <Switch label="Show in the model menu" checked={value.enabled} onChange={(v) => change({ enabled: v })} />
       </div>
       <div className="flex items-end justify-between gap-4">
-        <div className="w-32">{number("sort_order", "Menu position")}</div>
+        <span className="flex gap-3">
+          <div className="w-32">{number("sort_order", "Menu position")}</div>
+          <Field label="Starts at">
+            {(p) => (
+              <select {...p} className="field" value={value.min_rank} onChange={(e) => change({ min_rank: Number(e.target.value) })}>
+                {RANK_NAMES.map((n, i) => (
+                  <option key={n} value={i}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </span>
         <span className="flex gap-2">
           <Button variant="ghost" onClick={onClose}>
             Cancel

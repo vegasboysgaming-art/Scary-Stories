@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { ArrowLeft, Boxes, ChartColumn, Settings, TriangleAlert, Users } from "lucide-react";
+import { ArrowLeft, Boxes, ChartColumn, Clapperboard, CreditCard, Flag, Plug, Settings, TriangleAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/logo";
@@ -9,7 +9,11 @@ import { Wordmark } from "@/components/logo";
 const LINKS = [
   { href: "/admin", label: "Overview", icon: ChartColumn },
   { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/models", label: "Models", icon: Boxes },
+  { href: "/admin/models", label: "Chat models", icon: Boxes },
+  { href: "/admin/media", label: "Media models", icon: Clapperboard },
+  { href: "/admin/providers", label: "Connections", icon: Plug },
+  { href: "/admin/plans", label: "Plans", icon: CreditCard },
+  { href: "/admin/moderation", label: "Reports", icon: Flag },
   { href: "/admin/errors", label: "Errors", icon: TriangleAlert },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];

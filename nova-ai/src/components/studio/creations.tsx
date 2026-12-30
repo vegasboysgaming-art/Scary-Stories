@@ -4,7 +4,7 @@ import { FolderPlus, Pencil, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, ConfirmDialog, Dialog, Field, IconButton } from "@/components/ui";
 import { api } from "@/lib/api";
-import { useCreations, useUpload } from "@/lib/creations";
+import { useCreation, useCreations, useUpload } from "@/lib/creations";
 import type { Creation, CreationKind, Folder } from "@/lib/types";
 import { goTo, useApp, useAppStore } from "@/store/app";
 import { Empty, Page } from "./controls";
@@ -15,7 +15,7 @@ const KINDS: { label: string; kinds?: CreationKind[] }[] = [
   { label: "Documents", kinds: ["document"] }, { label: "Code", kinds: ["code"] }, { label: "Research", kinds: ["research"] },
 ];
 
-export function Creations() {
+export function Creations({ show }: { show?: string }) {
   const store = useAppStore();
   const plan = useApp((s) => s.plan);
   const [kind, setKind] = useState(0);
@@ -28,6 +28,7 @@ export function Creations() {
   const [deleting, setDeleting] = useState<Folder | null>(null);
   const [open, setOpen] = useState<Creation | null>(null);
   const [project, setProject] = useState<Creation | null>(null);
+  useCreation(show, setOpen);
   const { upload, busy } = useUpload();
   const picker = useRef<HTMLInputElement>(null);
   const load = () => api<{ folders: Folder[] }>("/api/folders").then((r) => setFolders(r.folders), () => {});
@@ -76,7 +77,7 @@ export function Creations() {
       {more && <Button variant="secondary" className="mx-auto mt-5 block" onClick={loadMore}>Show more</Button>}
       <p className="mt-8 text-sm text-ink-3">{(plan.storage_used / 1e9).toFixed(2)} GB used{plan.storage_limit_mb ? ` of ${(plan.storage_limit_mb / 1000).toLocaleString()} GB (${Math.round(used)}%)` : ""}</p>
 
-      <CreationDialog creation={shown && (items?.find((c) => c.id === shown.id) ?? null)} onClose={() => (setOpen(null), setProject(null))} onChange={patch} onDelete={drop} />
+      <CreationDialog creation={shown && (items?.find((c) => c.id === shown.id) ?? shown)} onClose={() => (setOpen(null), setProject(null))} onChange={(id, c) => { patch(id, c); setOpen((o) => o && { ...o, ...c }); }} onDelete={(id) => { drop(id); setOpen(null); setProject(null); }} />
       <Dialog open={naming !== null} onClose={() => setNaming(null)} title={naming === "new" ? "New folder" : "Rename folder"}>
         <form onSubmit={async (e) => {
           e.preventDefault();

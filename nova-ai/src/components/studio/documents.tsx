@@ -41,7 +41,7 @@ export function DocumentsPage({ id }: { id: string | null }) {
     <Page title="Documents" intro="Start blank, or ask NOVA for a first draft. Attach a PDF, Word or Excel file to have it summarised.">
       <div className="grid gap-3 sm:grid-cols-3">
         {NEW.map(({ type, name, about, icon: Icon, content }) => (
-          <button key={type} type="button" className="rounded-2xl border border-line bg-raised p-5 text-left transition-colors hover:border-accent" onClick={async () => {
+          <button key={type} type="button" className="rounded-2xl border border-line bg-raised flex flex-col p-5 text-left transition-colors hover:border-accent" onClick={async () => {
             try {
               const { creation } = await api<{ creation: Creation }>("/api/creations", { method: "POST", body: { kind: "document", title: `Untitled ${name.toLowerCase()}`, content } });
               goTo(`/documents/${creation.id}`);

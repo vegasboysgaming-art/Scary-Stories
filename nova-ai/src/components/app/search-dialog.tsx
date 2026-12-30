@@ -5,10 +5,15 @@ import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog } from "@/components/ui";
 import { api, messageOf } from "@/lib/api";
+import { projectPath } from "@/components/studio/media";
+import { useTools } from "./nav";
+import type { Creation, CreationKind } from "@/lib/types";
 import { goTo, useApp, useAppStore } from "@/store/app";
 
 interface Result {
   id: string;
+  href: string;
+  from?: string;
   title: string;
   updated_at: string;
   snippet: string;
@@ -37,6 +42,8 @@ function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
+const KINDS: Record<CreationKind, string> = { image: "Image", video: "Video", audio: "Audio", music: "Music", document: "Document", code: "Code", research: "Research", edit: "Video project", story: "Story" };
+
 function SearchPanel({ onDone }: { onDone: () => void }) {
   const store = useAppStore();
   const recent = useApp((s) => s.conversations);
@@ -50,9 +57,20 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
     if (q.length < 2) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      api<{ results: Result[] }>(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal })
-        .then(({ results }) => {
-          setFound({ query: q, results });
+      const ask = `q=${encodeURIComponent(q)}`;
+      const signal = controller.signal;
+      Promise.all([
+        api<{ results: Omit<Result, "href">[] }>(`/api/search?${ask}`, { signal }),
+        api<{ creations: Creation[] }>(`/api/creations?${ask}&limit=8`, { signal }),
+      ])
+        .then(([chats, made]) => {
+          setFound({
+            query: q,
+            results: [
+              ...made.creations.map((c) => ({ id: c.id, title: c.title, updated_at: c.updated_at, snippet: "", from: KINDS[c.kind], href: projectPath(c) ?? `/creations?open=${c.id}` })),
+              ...chats.results.map((r) => ({ ...r, from: "Chat", href: `/chat/${r.id}` })),
+            ],
+          });
           setIndex(0);
         })
         .catch((error) => !controller.signal.aborted && setFound({ query: q, results: [], error: messageOf(error) }));
@@ -63,13 +81,14 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
     };
   }, [q]);
 
+  const tools = useTools().filter((t) => `${t.label} ${t.words}`.toLowerCase().includes(q.toLowerCase()));
   const results: Result[] = searching
-    ? (found?.results ?? [])
-    : [...recent].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at)).slice(0, 8).map((c) => ({ ...c, snippet: "" }));
+    ? [...tools.slice(0, 5).map((t) => ({ id: t.href, title: t.label, updated_at: "", snippet: "", from: "Open", href: t.href })), ...(found?.results ?? [])]
+    : [...recent].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at)).slice(0, 8).map((c) => ({ ...c, snippet: "", href: `/chat/${c.id}` }));
   const pending = searching && found?.query !== q;
 
-  const open = (id: string) => {
-    goTo(`/chat/${id}`);
+  const open = (href: string) => {
+    goTo(href);
     store.getState().set({ drawerOpen: false });
     onDone();
   };
@@ -81,8 +100,8 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
         <input
           autoFocus
           type="search"
-          aria-label="Search your chats"
-          placeholder="Search titles and messages"
+          aria-label="Search everything"
+          placeholder="Search tools, creations and chats"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -94,7 +113,7 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
               const step = e.key === "ArrowDown" ? 1 : -1;
               if (results.length) setIndex((i) => (i + step + results.length) % results.length);
             }
-            if (e.key === "Enter" && results[index]) open(results[index].id);
+            if (e.key === "Enter" && results[index]) open(results[index].href);
           }}
           className="h-13 w-full bg-transparent text-base outline-none placeholder:text-ink-3 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
@@ -103,13 +122,13 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
         {!searching && results.length > 0 && <p className="px-3 pt-1 pb-1.5 text-[13px] text-ink-3">Recent</p>}
         {results.map((r, i) => (
           <a
-            key={r.id}
-            href={`/chat/${r.id}`}
+            key={r.href}
+            href={r.href}
             onMouseMove={() => setIndex(i)}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey) return;
               e.preventDefault();
-              open(r.id);
+              open(r.href);
             }}
             className={clsx("block rounded-lg px-3 py-2", i === index && "bg-panel")}
           >
@@ -117,8 +136,10 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
               <span className="truncate font-medium">
                 <Highlight text={r.title} query={q} />
               </span>
-              <time dateTime={r.updated_at} className="shrink-0 text-[13px] text-ink-3">
-                {new Date(r.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+              <time dateTime={r.updated_at || undefined} className="shrink-0 text-[13px] text-ink-3">
+                {r.from}
+                {r.from && r.updated_at && ", "}
+                {r.updated_at && new Date(r.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
               </time>
             </span>
             {r.snippet && (

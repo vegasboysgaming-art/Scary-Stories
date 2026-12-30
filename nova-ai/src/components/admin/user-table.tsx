@@ -17,16 +17,20 @@ export interface AdminUser {
   created_at: string;
   last_active_at: string | null;
   conversations: number;
-  plan: "free" | "pro";
-  complimentary_pro: boolean;
+  plan: string;
+  granted_plan: string | null;
+  creations: number;
+  owner: boolean;
   requests: number;
   cost: number;
 }
 
-export function UserTable({ users, currentUserId, defaultLimit }: { users: AdminUser[]; currentUserId: string; defaultLimit: number }) {
+export function UserTable({ users, currentUserId, defaultLimit, plans }: { users: AdminUser[]; currentUserId: string; defaultLimit: number; plans: { id: string; name: string }[] }) {
   const { busy, notice, run } = useAdmin();
-  const [dialog, setDialog] = useState<{ kind: "limit" | "suspend" | "delete" | "promote"; user: AdminUser } | null>(null);
+  const [dialog, setDialog] = useState<{ kind: "limit" | "plan" | "suspend" | "delete" | "promote"; user: AdminUser } | null>(null);
   const [limit, setLimit] = useState("");
+  const [granted, setGranted] = useState("");
+  const nameOf = (id: string) => plans.find((p) => p.id === id)?.name ?? id;
   const patch = (u: AdminUser, body: Record<string, unknown>, done: string) => run(`/api/admin/users/${u.id}`, "PATCH", body, done);
   const target = dialog?.user;
 
@@ -41,6 +45,7 @@ export function UserTable({ users, currentUserId, defaultLimit }: { users: Admin
               <th className="px-4 py-2.5 font-medium max-md:hidden">Joined</th>
               <th className="px-4 py-2.5 font-medium max-md:hidden">Last active</th>
               <th className="px-4 py-2.5 text-right font-medium max-md:hidden">Messages</th>
+              <th className="px-4 py-2.5 text-right font-medium max-md:hidden">Creations</th>
               <th className="px-4 py-2.5 text-right font-medium whitespace-nowrap">Est. cost</th>
               <th className="w-12">
                 <span className="sr-only">Actions</span>
@@ -53,8 +58,8 @@ export function UserTable({ users, currentUserId, defaultLimit }: { users: Admin
                 <td className="w-full max-w-0 px-4 py-2.5 md:w-auto md:max-w-72">
                   <span className="flex items-center gap-2">
                     <span className="truncate font-medium">{u.display_name || u.email}</span>
-                    {u.role === "admin" && <span className="rounded-md bg-accent-soft px-1.5 text-[13px] text-accent">Admin</span>}
-                    {u.plan === "pro" && <span className="rounded-md bg-ink/8 px-1.5 text-[13px] text-ink-2">Pro</span>}
+                    {u.role === "admin" && <span className="rounded-md bg-accent-soft px-1.5 text-[13px] text-accent">{u.owner ? "Owner" : "Admin"}</span>}
+                    {u.plan !== "free" && <span className="rounded-md bg-ink/8 px-1.5 text-[13px] text-ink-2">{nameOf(u.plan)}{u.granted_plan && ", given"}</span>}
                     {u.status === "suspended" && <span className="rounded-md bg-ember-soft px-1.5 text-[13px] text-ember">Suspended</span>}
                   </span>
                   <span className="block truncate text-sm text-ink-3">
@@ -65,6 +70,7 @@ export function UserTable({ users, currentUserId, defaultLimit }: { users: Admin
                 <td className="px-4 py-2.5 whitespace-nowrap text-ink-2 max-md:hidden">{fullDate(u.created_at)}</td>
                 <td className="px-4 py-2.5 whitespace-nowrap text-ink-2 max-md:hidden">{fullDate(u.last_active_at)}</td>
                 <td className="px-4 py-2.5 text-right tabular-nums max-md:hidden">{whole(u.requests)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums max-md:hidden">{whole(u.creations)}</td>
                 <td className="px-4 py-2.5 text-right tabular-nums">{money(Number(u.cost))}</td>
                 <td className="pr-2">
                   <Menu
@@ -86,15 +92,17 @@ export function UserTable({ users, currentUserId, defaultLimit }: { users: Admin
                         },
                       },
                       {
-                        label: u.complimentary_pro ? "Remove free Pro" : "Give Pro for free",
+                        label: "Give a plan for free",
                         icon: <Gift size={16} />,
-                        onSelect: () =>
-                          void patch(u, { complimentary_pro: !u.complimentary_pro }, u.complimentary_pro ? `${u.email} no longer has free Pro.` : `${u.email} now has Pro for free.`),
+                        onSelect: () => {
+                          setGranted(u.granted_plan ?? "");
+                          setDialog({ kind: "plan", user: u });
+                        },
                       },
-                      u.role === "admin"
+                      ...(u.owner ? [] : [u.role === "admin"
                         ? { label: "Remove admin access", icon: <ShieldOff size={16} />, onSelect: () => void patch(u, { role: "user" }, `${u.email} is no longer an administrator.`) }
-                        : { label: "Make administrator", icon: <Shield size={16} />, onSelect: () => setDialog({ kind: "promote", user: u }) },
-                      ...(u.id === currentUserId
+                        : { label: "Make administrator", icon: <Shield size={16} />, onSelect: () => setDialog({ kind: "promote", user: u }) }]),
+                      ...(u.id === currentUserId || u.owner
                         ? []
                         : [
                             u.status === "suspended"
@@ -129,6 +137,31 @@ export function UserTable({ users, currentUserId, defaultLimit }: { users: Admin
             </Button>
             <Button type="submit">Save limit</Button>
           </div>
+        </form>
+      </Dialog>
+      <Dialog open={dialog?.kind === "plan"} onClose={() => setDialog(null)} title="Give a plan for free">
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setDialog(null);
+            await patch(target!, { granted_plan: granted || null }, granted ? `${target!.email} now has ${nameOf(granted)} for free.` : `${target!.email} is back on their own plan.`);
+          }}
+        >
+          <Field label={`Plan for ${target?.email}`} hint="Nothing is charged. A subscription they already pay for isn’t cancelled.">
+            {(p) => (
+              <select {...p} className="field" value={granted} onChange={(e) => setGranted(e.target.value)}>
+                <option value="">Whatever they pay for</option>
+                {plans.filter((x) => x.id !== "free").map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Button type="submit" className="mt-5 w-full">
+            Save
+          </Button>
         </form>
       </Dialog>
       <ConfirmDialog

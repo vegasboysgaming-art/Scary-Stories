@@ -63,14 +63,15 @@ export function useCreations(filter: Filter) {
   const [items, setItems] = useState<Creation[] | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
+  const kinds = filter.kind?.join(",");
   const query = useMemo(() => {
     const p = new URLSearchParams();
-    if (filter.kind?.length) p.set("kind", filter.kind.join(","));
+    if (kinds) p.set("kind", kinds);
     if (filter.tool) p.set("tool", filter.tool);
     if (filter.folder) p.set("folder", filter.folder);
     if (filter.q?.trim()) p.set("q", filter.q.trim());
     return p.toString();
-  }, [filter.kind?.join(","), filter.tool, filter.folder, filter.q]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [kinds, filter.tool, filter.folder, filter.q]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -196,7 +197,7 @@ export function useAutosave<T>(value: T, save: (value: T) => Promise<unknown>, e
   const saved = useRef(value);
   useEffect(() => {
     if (!enabled || saved.current === value) return;
-    setState("saving"); // eslint-disable-line react-hooks/set-state-in-effect
+    setState("saving");
     const timer = setTimeout(() => latest.current(value).then(() => ((saved.current = value), setState("saved")), () => setState("error")), 900);
     return () => clearTimeout(timer);
   }, [value, enabled]);

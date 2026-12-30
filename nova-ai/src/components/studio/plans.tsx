@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import { fullDate } from "@/lib/format";
 import { FEATURES, rankFor, resolutionName } from "@/lib/plans";
 import type { MediaKind, MediaModelOption, Offer, PlanFeature, PlanStatus } from "@/lib/types";
+import { useStoreApp } from "@/lib/store-app";
 import { useApp, useAppStore } from "@/store/app";
 import { Credits, Page } from "./controls";
 
@@ -79,13 +80,15 @@ export function Plans({ query }: { query: Record<string, string | undefined> }) 
     return () => clearInterval(timer);
   }, [updated, store]);
   const features = (Object.keys(FEATURES) as PlanFeature[]).filter((f) => offers.some((o) => o.features.includes(f)));
+  // Apple and Google only allow plans to be sold inside their apps through their own payment systems.
+  const storeApp = useStoreApp();
   const paid = offers.some((o) => o.price);
   const kinds = (Object.keys(KIND_NAMES) as MediaKind[]).filter((k) => models.some((m) => m.ready && m.kind === k));
   return (
     <Page title="Plans" wide intro="Every plan makes real things. Higher ones add more credits, better models and more tools.">
       {updated && <p role="status" className="mb-5 rounded-xl border border-accent bg-accent-soft px-4 py-3">{changed || start !== "free" ? `You’re on ${plan.plan_name}. Thank you.` : "Thanks. Your payment is being confirmed; this page updates by itself."}</p>}
-      <section className="mb-8 max-w-xl rounded-2xl border border-line bg-raised p-5"><Usage plan={plan} />{plan.has_billing && <Button variant="secondary" className="mt-4" busy={busy.startsWith("/api/billing/portal")} onClick={() => go("/api/billing/portal")}>Manage or cancel</Button>}</section>
-      {!paid && <p className="mb-5 rounded-xl border border-line-strong bg-raised px-4 py-3 text-ink-2">Payments aren’t set up on this site yet, so paid plans can’t be bought. Nobody is charged anything.</p>}
+      <section className="mb-8 max-w-xl rounded-2xl border border-line bg-raised p-5"><Usage plan={plan} />{plan.has_billing && !storeApp && <Button variant="secondary" className="mt-4" busy={busy.startsWith("/api/billing/portal")} onClick={() => go("/api/billing/portal")}>Manage or cancel</Button>}</section>
+      {!paid && !storeApp && <p className="mb-5 rounded-xl border border-line-strong bg-raised px-4 py-3 text-ink-2">Payments aren’t set up on this site yet, so paid plans can’t be bought. Nobody is charged anything.</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {offers.map((o) => {
           const mine = o.id === plan.plan;
@@ -95,13 +98,13 @@ export function Plans({ query }: { query: Record<string, string | undefined> }) 
             <section key={o.id} aria-label={o.name} className={clsx("flex flex-col rounded-2xl border bg-raised p-5", mine ? "border-accent" : "border-line")}>
               <div className="flex items-baseline justify-between"><h2 className="font-display text-xl font-semibold">{o.name}</h2>{mine && <span className="text-sm text-accent">Your plan</span>}</div>
               <p className="mt-1 min-h-12 text-[15px] text-ink-2">{o.description}</p>
-              <p className="mt-4 text-lg font-medium">{o.rank === 0 ? "Free" : (o.price ?? <span className="text-base text-ink-3">No price set yet</span>)}</p>
+              {!storeApp && <p className="mt-4 text-lg font-medium">{o.rank === 0 ? "Free" : (o.price ?? <span className="text-base text-ink-3">No price set yet</span>)}</p>}
               <p className="mt-1 text-sm text-ink-2">{o.credits === null ? "No credit limit" : <><Credits n={o.credits} /> a month</>}</p>
               <div className="my-4">
-                {mine || o.rank === 0 ? <Button variant="secondary" className="w-full" disabled>{mine ? "Current plan" : "Included"}</Button> : plan.has_billing && !plan.complimentary && plan.rank > 0 ? (
+                {storeApp ? null : mine || o.rank === 0 ? <Button variant="secondary" className="w-full" disabled>{mine ? "Current plan" : "Included"}</Button> : plan.has_billing && !plan.complimentary && plan.rank > 0 ? (
                   <Button variant="secondary" className="w-full" disabled={!o.price} busy={busy.startsWith("/api/billing/portal")} onClick={() => go("/api/billing/portal")}>Switch to {o.name}</Button>
                 ) : (
-                  <Button className="w-full" disabled={!o.price || !billing} busy={busy === `/api/billing/checkout${JSON.stringify({ plan: o.id })}`} onClick={() => go("/api/billing/checkout", { plan: o.id })}>{o.price ? `Get ${o.name}` : "Not available yet"}</Button>
+                  <Button className="w-full" variant={o.price ? "primary" : "secondary"} disabled={!o.price || !billing} busy={busy === `/api/billing/checkout${JSON.stringify({ plan: o.id })}`} onClick={() => go("/api/billing/checkout", { plan: o.id })}>{o.price ? `Get ${o.name}` : "Not available yet"}</Button>
                 )}
               </div>
               <ul className="space-y-1.5 text-[15px]">

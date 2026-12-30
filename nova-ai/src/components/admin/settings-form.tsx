@@ -7,7 +7,7 @@ import { useAdmin } from "./use-admin";
 
 const KEYS = [
   "signups_enabled", "maintenance_mode", "announcement", "default_model_id", "utility_model_id", "daily_message_limit",
-  "per_minute_limit", "monthly_budget_usd", "free_tokens", "pro_tokens_monthly", "web_search_enabled", "uploads_enabled", "sharing_enabled", "memory_enabled",
+  "per_minute_limit", "monthly_budget_usd", "credits_per_usd", "max_running_jobs", "disabled_tools", "web_search_enabled", "uploads_enabled", "sharing_enabled", "memory_enabled",
   "system_prompt_extra",
 ] as const;
 
@@ -17,6 +17,7 @@ export function SettingsForm({ settings, models }: { settings: AppSettings; mode
   const [form, setForm] = useState(() => pick(settings));
   const { busy, notice, run } = useAdmin();
   const change = (patch: Partial<AppSettings>) => setForm((f) => ({ ...f, ...patch }));
+  const tools = [["image", "Images"], ["video", "Video"], ["audio", "Audio"], ["music", "Music"], ["code", "Coding"], ["research", "Research"], ["documents", "Documents"], ["community", "Community"]] as const;
   const dirty = KEYS.some((k) => form[k] !== saved[k]);
   const card = "rounded-2xl border border-line bg-raised p-5";
 
@@ -36,14 +37,6 @@ export function SettingsForm({ settings, models }: { settings: AppSettings; mode
   );
   const toggle = (key: "signups_enabled" | "maintenance_mode" | "web_search_enabled" | "uploads_enabled" | "sharing_enabled" | "memory_enabled", label: string, description: string) => (
     <Switch label={label} description={description} checked={form[key]} onChange={(v) => change({ [key]: v })} />
-  );
-
-  const allowance = (key: "free_tokens" | "pro_tokens_monthly", label: string, hint: string) => (
-    <Field label={label} hint={hint}>
-      {(p) => (
-        <input {...p} type="number" min={0} step={1} placeholder="No limit" className="field" value={form[key] ?? ""} onChange={(e) => change({ [key]: e.target.value === "" ? null : e.target.valueAsNumber })} />
-      )}
-    </Field>
   );
 
   return (
@@ -98,14 +91,24 @@ export function SettingsForm({ settings, models }: { settings: AppSettings; mode
         <p className="mt-3 text-sm text-ink-3">When the month’s estimated cost reaches the budget, new messages pause until the next month or until you raise it.</p>
       </section>
       <section className={card}>
-        <h2 className="font-display mb-3 text-lg font-semibold">Free and Pro</h2>
+        <h2 className="font-display mb-3 text-lg font-semibold">Credits and generations</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          {allowance("free_tokens", "Free tokens per person", "Once, ever. About 3,000 is one solid piece of work.")}
-          {allowance("pro_tokens_monthly", "Pro tokens per billing period", "1,000 tokens is roughly 750 words.")}
+          <Field label="Credits per US dollar" hint="How chat, code, research and documents turn their cost into credits. Images and video use the credits set in Media.">
+            {(p) => <input {...p} type="number" min={1} required className="field" value={Number.isNaN(form.credits_per_usd) ? "" : form.credits_per_usd} onChange={(e) => change({ credits_per_usd: e.target.valueAsNumber })} />}
+          </Field>
+          <Field label="Generations at once, site-wide" hint="The rest wait their turn, higher plans first.">
+            {(p) => <input {...p} type="number" min={1} max={1000} required className="field" value={Number.isNaN(form.max_running_jobs) ? "" : form.max_running_jobs} onChange={(e) => change({ max_running_jobs: e.target.valueAsNumber })} />}
+          </Field>
         </div>
-        <p className="mt-3 text-sm text-ink-3">
-          Counts what the model writes, including its thinking. A reply that crosses the limit is allowed to finish. Leave empty for no limit. Set the Pro price in Stripe.
-        </p>
+      </section>
+      <section className={card}>
+        <h2 className="font-display mb-1 text-lg font-semibold">Studios</h2>
+        <p className="text-sm text-ink-3">A studio that’s off can’t be used by anyone. What people already made stays theirs.</p>
+        <div className="grid gap-x-8 sm:grid-cols-2">
+          {tools.map(([id, label]) => (
+            <Switch key={id} label={label} checked={!form.disabled_tools.includes(id)} onChange={(on) => change({ disabled_tools: on ? form.disabled_tools.filter((t) => t !== id) : [...form.disabled_tools, id] })} />
+          ))}
+        </div>
       </section>
       <section className={card}>
         <h2 className="font-display mb-3 text-lg font-semibold">Models</h2>

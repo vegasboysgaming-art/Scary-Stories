@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { Check, Lock, Pause, Play, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button, Dialog, Field, IconButton } from "@/components/ui";
 import { api, messageOf } from "@/lib/api";
 import { eligible, FEATURES, RANK_NAMES } from "@/lib/plans";

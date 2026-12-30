@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { adminClient } from "@/lib/supabase/admin";
 import { assertNotLastAdmin, audit } from "@/lib/server/admins";
-import { requireAdmin } from "@/lib/server/auth";
+import { isOwner, requireAdmin } from "@/lib/server/auth";
 import { deleteAccount } from "@/lib/server/cleanup";
 import { ApiError, must, readJson, route } from "@/lib/server/http";
 
@@ -28,6 +28,7 @@ export const PATCH = route<Params>("admin", async (request, { params }) => {
   const { user } = await requireAdmin();
   const target = await load(params);
   const patch = await readJson(request, Patch);
+  if (isOwner(target.email) && (patch.role === "user" || patch.status === "suspended")) throw new ApiError(403, "This is the owner's account. It can't be demoted or suspended.");
   if (target.role === "admin" && (patch.role === "user" || patch.status === "suspended")) await assertNotLastAdmin(target.id);
   must(await adminClient().from("profiles").update(patch).eq("id", target.id).select("id"));
   if (patch.status) {
@@ -45,6 +46,7 @@ export const DELETE = route<Params>("admin", async (_request, { params }) => {
   const { user } = await requireAdmin();
   const target = await load(params);
   if (target.id === user.id) throw new ApiError(400, "Delete your own account from Settings → Account.");
+  if (isOwner(target.email)) throw new ApiError(403, "This is the owner's account. Only the owner can delete it.");
   await deleteAccount(target.id);
   await audit(user.id, "user.delete", target.email);
   return Response.json({ ok: true });

@@ -4,6 +4,7 @@ import { Check, Lock } from "lucide-react";
 import { Button, Dialog } from "@/components/ui";
 import { whole } from "@/lib/format";
 import { FEATURES } from "@/lib/plans";
+import { useStoreApp } from "@/lib/store-app";
 import { goTo, useApp, useAppStore } from "@/store/app";
 
 /** Says exactly what is locked, which plan has it and what else that plan adds. Nothing is bought from here. */
@@ -12,6 +13,7 @@ export function UpgradeDialog() {
   const about = useApp((s) => s.upgrade);
   const offers = useApp((s) => s.offers);
   const plan = useApp((s) => s.plan);
+  const storeApp = useStoreApp();
   const close = () => store.getState().set({ upgrade: null });
   const offer = about && offers.find((o) => o.rank >= about.rank && o.rank > plan.rank);
   const adds = offer ? offer.features.filter((f) => !plan.features.includes(f)) : [];
@@ -30,7 +32,7 @@ export function UpgradeDialog() {
             <>
               <p className="mt-5 flex items-baseline justify-between gap-3">
                 <span className="font-display text-xl font-semibold">{offer.name}</span>
-                <span className="text-ink-2">{offer.price ?? "Not on sale yet"}</span>
+                <span className="text-ink-2">{!storeApp && (offer.price ?? "Not on sale yet")}</span>
               </p>
               <ul className="mt-2 space-y-1.5 text-[15px] text-ink-2">
                 <li className="flex gap-2">
