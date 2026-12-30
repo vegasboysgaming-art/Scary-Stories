@@ -9,6 +9,7 @@ import { newId } from "@/lib/api";
 import { pathTo, siblingsOf } from "@/lib/tree";
 import type { AttachmentRef, Message } from "@/lib/types";
 import { goTo, useApp, useAppStore } from "@/store/app";
+import { usedUp } from "@/lib/plans";
 import { Composer } from "./composer";
 import { MessageView } from "./message";
 
@@ -115,7 +116,7 @@ export function ChatView({ conversationId }: { conversationId: string | null }) 
     <>
     {spent && (
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent bg-accent-soft px-4 py-2.5 text-left text-[15px]">
-        <span>You’ve used your {plan.plan_name} credits for this month.</span>
+        <span>{usedUp(plan)}</span>
         <Button size="sm" onClick={() => goTo("/plans")}>
           See plans
         </Button>

@@ -83,5 +83,10 @@ export async function rateLimit(key: string, windowSeconds: number, max: number,
   const allowed = must(
     await adminClient().rpc("hit_rate_limit", { p_key: key, p_window_seconds: windowSeconds, p_max: max }),
   );
-  if (!allowed) throw new ApiError(429, message);
+  if (allowed) return;
+  // The owner has no usage limits. Loaded here because auth.ts needs this file.
+  const { getSession, isOwner } = await import("./auth");
+  const session = await getSession().catch(() => null);
+  if (session?.profile.role === "admin" && isOwner(session.profile.email)) return;
+  throw new ApiError(429, message);
 }

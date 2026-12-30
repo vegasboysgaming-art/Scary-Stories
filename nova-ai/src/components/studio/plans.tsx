@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fullDate } from "@/lib/format";
-import { FEATURES, rankFor, resolutionName } from "@/lib/plans";
+import { allowance, FEATURES, LIMIT_NAMES, until,  rankFor, resolutionName } from "@/lib/plans";
 import type { MediaKind, MediaModelOption, Offer, PlanFeature, PlanStatus } from "@/lib/types";
 import { useStoreApp } from "@/lib/store-app";
 import { useApp, useAppStore } from "@/store/app";
-import { Credits, Page } from "./controls";
+import { Page } from "./controls";
 
 interface Invoice { id: string; date: string; status: string; url: string | null; amount: string }
 export interface Billing { plan: PlanStatus; offers: Offer[]; invoices: Invoice[] }
@@ -35,12 +35,20 @@ export function useBilling() {
 }
 
 export function Usage({ plan }: { plan: PlanStatus }) {
-  const percent = plan.limit === null ? 0 : plan.limit === 0 ? 100 : Math.min(100, Math.round((plan.used / plan.limit) * 100));
   return (
     <div>
-      <p className="flex items-baseline justify-between gap-3"><span className="font-display text-lg font-semibold">{plan.plan_name}</span><span className="text-sm text-ink-2">{plan.limit === null ? "No credit limit" : `${Math.max(0, plan.limit - plan.used).toLocaleString()} of ${plan.limit.toLocaleString()} credits left`}</span></p>
-      {plan.limit !== null && <div role="meter" aria-label="Credits used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="mt-3 h-2 overflow-hidden rounded-full bg-ink/10"><div className={clsx("h-full rounded-full", percent >= 90 ? "bg-ember" : "nova")} style={{ width: `${percent}%` }} /></div>}
-      <p className="mt-2 text-sm text-ink-2">{plan.complimentary ? "Given to you by this site’s administrator." : plan.cancels ? `Your subscription ends on ${fullDate(plan.period_end)}. You keep ${plan.plan_name} until then.` : plan.period_end ? `Your credits refill on ${fullDate(plan.period_end)}.` : ""}</p>
+      <p className="flex items-baseline justify-between gap-3"><span className="font-display text-lg font-semibold">{plan.plan_name}</span>{plan.limit === null && <span className="text-sm text-ink-2">No usage limits</span>}</p>
+      {plan.limits.map((l) => {
+        const percent = l.limit ? Math.min(100, Math.round((l.used / l.limit) * 100)) : 100;
+        return (
+          <div key={l.id} className="mt-3">
+            <p className="flex items-baseline justify-between gap-3 text-sm"><span className="font-medium">{LIMIT_NAMES[l.id]}</span><span className="text-ink-2 tabular-nums">{percent}% used</span></p>
+            <div role="meter" aria-label={LIMIT_NAMES[l.id]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink/10"><div className={clsx("h-full rounded-full", percent >= 90 ? "bg-ember" : "nova")} style={{ width: `${percent}%` }} /></div>
+            <p className="mt-1 text-sm text-ink-3">{Math.max(0, l.limit - l.used).toLocaleString()} of {l.limit.toLocaleString()} credits left. {l.resets ? `Resets in ${until(l.resets)}.` : "Starts when you next make something."}</p>
+          </div>
+        );
+      })}
+      <p className="mt-2 text-sm text-ink-2">{plan.owner ? "This is your site. Every tool, model and size is open to you, with nothing to pay here." : plan.complimentary ? "Given to you by this site’s administrator." : plan.cancels ? `Your subscription ends on ${fullDate(plan.period_end)}. You keep ${plan.plan_name} until then.` : plan.has_billing && plan.rank > 0 && plan.period_end ? `Your plan renews on ${fullDate(plan.period_end)}.` : ""}</p>
       {plan.payment_problem && <p role="alert" className="mt-3 rounded-xl border border-ember/40 bg-ember-soft px-4 py-3">Your last payment didn’t go through. Update your card to get your plan back.</p>}
     </div>
   );
@@ -88,7 +96,7 @@ export function Plans({ query }: { query: Record<string, string | undefined> }) 
     <Page title="Plans" wide intro="Every plan makes real things. Higher ones add more credits, better models and more tools.">
       {updated && <p role="status" className="mb-5 rounded-xl border border-accent bg-accent-soft px-4 py-3">{changed || start !== "free" ? `You’re on ${plan.plan_name}. Thank you.` : "Thanks. Your payment is being confirmed; this page updates by itself."}</p>}
       <section className="mb-8 max-w-xl rounded-2xl border border-line bg-raised p-5"><Usage plan={plan} />{plan.has_billing && !storeApp && <Button variant="secondary" className="mt-4" busy={busy.startsWith("/api/billing/portal")} onClick={() => go("/api/billing/portal")}>Manage or cancel</Button>}</section>
-      {!paid && !storeApp && <p className="mb-5 rounded-xl border border-line-strong bg-raised px-4 py-3 text-ink-2">Payments aren’t set up on this site yet, so paid plans can’t be bought. Nobody is charged anything.</p>}
+      {!paid && !storeApp && !plan.owner && <p className="mb-5 rounded-xl border border-line-strong bg-raised px-4 py-3 text-ink-2">Payments aren’t set up on this site yet, so paid plans can’t be bought. Nobody is charged anything.</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {offers.map((o) => {
           const mine = o.id === plan.plan;
@@ -99,9 +107,9 @@ export function Plans({ query }: { query: Record<string, string | undefined> }) 
               <div className="flex items-baseline justify-between"><h2 className="font-display text-xl font-semibold">{o.name}</h2>{mine && <span className="text-sm text-accent">Your plan</span>}</div>
               <p className="mt-1 min-h-12 text-[15px] text-ink-2">{o.description}</p>
               {!storeApp && <p className="mt-4 text-lg font-medium">{o.rank === 0 ? "Free" : (o.price ?? <span className="text-base text-ink-3">No price set yet</span>)}</p>}
-              <p className="mt-1 text-sm text-ink-2">{o.credits === null ? "No credit limit" : <><Credits n={o.credits} /> a month</>}</p>
+              <p className="mt-1 text-sm text-ink-2">{allowance(o)}</p>
               <div className="my-4">
-                {storeApp ? null : mine || o.rank === 0 ? <Button variant="secondary" className="w-full" disabled>{mine ? "Current plan" : "Included"}</Button> : plan.has_billing && !plan.complimentary && plan.rank > 0 ? (
+                {storeApp ? null : plan.owner || mine || o.rank === 0 ? <Button variant="secondary" className="w-full" disabled>{mine ? "Current plan" : "Included"}</Button> : plan.has_billing && !plan.complimentary && plan.rank > 0 ? (
                   <Button variant="secondary" className="w-full" disabled={!o.price} busy={busy.startsWith("/api/billing/portal")} onClick={() => go("/api/billing/portal")}>Switch to {o.name}</Button>
                 ) : (
                   <Button className="w-full" variant={o.price ? "primary" : "secondary"} disabled={!o.price || !billing} busy={busy === `/api/billing/checkout${JSON.stringify({ plan: o.id })}`} onClick={() => go("/api/billing/checkout", { plan: o.id })}>{o.price ? `Get ${o.name}` : "Not available yet"}</Button>
@@ -122,7 +130,7 @@ export function Plans({ query }: { query: Record<string, string | undefined> }) 
         <table className="w-full min-w-[680px] text-left text-[15px]">
           <thead><tr className="border-b border-line-strong"><th className="py-2 pr-4 font-medium">What you get</th>{offers.map((o) => <th key={o.id} className="px-3 py-2 font-medium">{o.name}</th>)}</tr></thead>
           <tbody className="[&_td]:align-top [&_td]:px-3 [&_td]:py-2.5 [&_th]:py-2.5 [&_th]:pr-4 [&_th]:font-normal [&_tr]:border-b [&_tr]:border-line">
-            <tr><th>Credits a month</th>{offers.map((o) => <td key={o.id} className="tabular-nums">{o.credits?.toLocaleString() ?? "No limit"}</td>)}</tr>
+            {([["session_credits", "Credits every 5 hours"], ["week_credits", "Credits a week"], ["credits", "Credits a month"]] as const).filter(([key]) => offers.some((o) => o[key] !== null)).map(([key, label]) => <tr key={key}><th>{label}</th>{offers.map((o) => <td key={o.id} className="tabular-nums">{o[key]?.toLocaleString() ?? <Minus size={16} className="text-ink-3" aria-label="No limit of this kind" />}</td>)}</tr>)}
             <tr><th>Jobs at the same time</th>{offers.map((o) => <td key={o.id}>{o.max_parallel}</td>)}</tr>
             {kinds.map((k) => <tr key={k}><th>{KIND_NAMES[k]}</th>{offers.map((o) => { const b = best(models, k, o); return <td key={o.id}>{b ? <>{b.top && <span className="block font-medium">Up to {resolutionName(b.top)}</span>}<span className="text-sm text-ink-2">{b.names.length > 3 ? `${b.names.slice(-3).join(", ")} and ${b.names.length - 3} more` : b.names.join(", ")}</span></> : <Minus size={16} className="text-ink-3" aria-label="Not included" />}</td>; })}</tr>)}
             {features.map((f) => <tr key={f}><th>{FEATURES[f].label}<span className="block text-sm text-ink-3">{FEATURES[f].gain}</span></th>{offers.map((o) => <td key={o.id}>{o.features.includes(f) ? <Check size={17} className="text-accent" aria-label="Included" /> : <Minus size={16} className="text-ink-3" aria-label="Not included" />}</td>)}</tr>)}

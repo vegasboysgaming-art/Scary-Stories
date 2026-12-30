@@ -2,8 +2,7 @@
 
 import { Check, Lock } from "lucide-react";
 import { Button, Dialog } from "@/components/ui";
-import { whole } from "@/lib/format";
-import { FEATURES } from "@/lib/plans";
+import { allowance, FEATURES, usedUp } from "@/lib/plans";
 import { useStoreApp } from "@/lib/store-app";
 import { goTo, useApp, useAppStore } from "@/store/app";
 
@@ -36,7 +35,7 @@ export function UpgradeDialog() {
               </p>
               <ul className="mt-2 space-y-1.5 text-[15px] text-ink-2">
                 <li className="flex gap-2">
-                  <Check size={17} className="mt-0.5 shrink-0 text-accent" /> {offer.credits === null ? "Unlimited credits" : `${whole(offer.credits)} credits a month`}
+                  <Check size={17} className="mt-0.5 shrink-0 text-accent" /> {allowance(offer)}
                 </li>
                 {adds.slice(0, 6).map((f) => (
                   <li key={f} className="flex gap-2">
@@ -46,7 +45,7 @@ export function UpgradeDialog() {
               </ul>
             </>
           ) : (
-            <p className="mt-4 text-ink-2">You’re already on the highest plan. Your credits refill at the start of the next period.</p>
+            <p className="mt-4 text-ink-2">You’re already on the highest plan. {usedUp(plan)}</p>
           )}
           <div className="mt-6 flex flex-wrap justify-end gap-2">
             <Button variant="ghost" onClick={close}>

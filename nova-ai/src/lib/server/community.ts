@@ -13,7 +13,8 @@ export async function requireCommunity() {
 }
 
 export async function publicProfile(userId: string) {
-  const { data } = await adminClient().from("public_profiles").select("user_id, handle, display_name, bio").eq("user_id", userId).maybeSingle();
+  const { data, error } = await adminClient().from("public_profiles").select("user_id, handle, display_name, bio").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error(`Database: ${error.message}`);
   return data as { user_id: string; handle: string; display_name: string; bio: string } | null;
 }
 
@@ -49,7 +50,8 @@ export async function visiblePost(viewer: string, id: string) {
 
 export async function profilePage(viewer: string, handle: string): Promise<CommunityProfile> {
   const db = adminClient();
-  const { data: p } = await db.from("public_profiles").select("user_id, handle, display_name, bio, profiles!inner(status)").eq("handle", handle.toLowerCase()).maybeSingle();
+  const { data: p, error } = await db.from("public_profiles").select("user_id, handle, display_name, bio, profiles!public_profiles_user_id_fkey!inner(status)").eq("handle", handle.toLowerCase()).maybeSingle();
+  if (error) throw new Error(`Database: ${error.message}`);
   const status = [p?.profiles].flat()[0]?.status;
   if (!p || status !== "active") throw new ApiError(404, "Nobody here has that name.");
   const count = async (column: "follower_id" | "followee_id") =>

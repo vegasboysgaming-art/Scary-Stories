@@ -68,6 +68,13 @@ export type PlanFeature =
   | "video_edit" | "emotions" | "characters" | "story_voices" | "video_enhance" | "voice_design";
 
 /** Where someone stands in the current period. Null limits mean unlimited. */
+export interface UsageLimit {
+  id: "session" | "week" | "month";
+  used: number;
+  limit: number;
+  resets: string | null;
+}
+
 export interface PlanStatus {
   plan: string;
   plan_name: string;
@@ -76,6 +83,10 @@ export interface PlanStatus {
   /** Credits used or set aside. */
   used: number;
   limit: number | null;
+  /** When the limit above refills. Null when nothing has been used yet. */
+  resets: string | null;
+  /** Every limit the plan has. `used` and `limit` above are the one closest to running out. */
+  limits: UsageLimit[];
   storage_used: number;
   storage_limit_mb: number | null;
   features: PlanFeature[];
@@ -88,6 +99,8 @@ export interface PlanStatus {
   payment_problem: boolean;
   complimentary: boolean;
   has_billing: boolean;
+  /** This is the site owner's account: everything, free, with no limits. */
+  owner?: boolean;
 }
 
 export interface Plan {
@@ -95,6 +108,9 @@ export interface Plan {
   name: string;
   description: string;
   rank: number;
+  /** Credits in any 5-hour session, in a week and in a month. Null means no limit of that kind. */
+  session_credits: number | null;
+  week_credits: number | null;
   credits: number | null;
   storage_mb: number | null;
   features: PlanFeature[];

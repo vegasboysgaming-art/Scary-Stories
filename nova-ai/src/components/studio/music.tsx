@@ -55,7 +55,7 @@ export function MusicStudio({ query }: { query: Record<string, string | undefine
             {!needsLyrics && <Switch label="Instrumental" description="No singing." checked={instrumental} onChange={setInstrumental} />}
             {(needsLyrics || !instrumental) && (
               <div>
-                <Field label="Lyrics" hint={needsLyrics ? undefined : "Leave this empty to let the model write them."}>{(p) => <textarea {...p} className="field min-h-36" maxLength={5000} value={lyrics} onChange={(e) => setLyrics(e.target.value)} />}</Field>
+                <Field label="Lyrics" hint={needsLyrics ? "This model sings, so it needs words." : "Leave this empty to let the model write them."}>{(p) => <textarea {...p} className="field min-h-36" maxLength={5000} value={lyrics} onChange={(e) => setLyrics(e.target.value)} />}</Field>
                 <Button variant="ghost" size="sm" className="mt-1" busy={writing} disabled={!idea.trim()} onClick={async () => {
                   const r = await write({ tool: "document", messages: [{ role: "user", text: `Write original song lyrics with [Verse] and [Chorus] labels for this song: ${prompt}` }] });
                   if (r?.text) setLyrics(r.text.slice(0, 5000));

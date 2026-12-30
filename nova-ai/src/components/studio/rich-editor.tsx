@@ -17,7 +17,7 @@ export default function RichEditor({ start, onChange, ref }: { start: string; on
   const [linking, setLinking] = useState<string | null>(null);
   const editor = useEditor({
     extensions: [StarterKit.configure({ link: { openOnClick: false, protocols: ["http", "https", "mailto"] } }), TableKit, Markdown],
-    content: start, contentType: "markdown", immediatelyRender: false,
+    content: start, contentType: "markdown", immediatelyRender: true,
     editorProps: { attributes: { class: "prose-nova doc-page outline-none", "aria-label": "Document", role: "textbox", "aria-multiline": "true" } },
     onUpdate: ({ editor }) => onChange(editor.getMarkdown()),
   });

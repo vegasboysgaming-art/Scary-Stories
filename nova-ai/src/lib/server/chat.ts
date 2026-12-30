@@ -7,9 +7,10 @@ import { supportsWebSearch } from "@/lib/ai/registry";
 import { emptyUsage, type ToolDefinition, type ToolOutcome, type Usage } from "@/lib/ai/types";
 import { searchWeb, webSearchTool } from "@/lib/ai/web-search";
 import { adminClient } from "@/lib/supabase/admin";
-import { fullDate } from "@/lib/format";
+import { usedUp } from "@/lib/plans";
 import { pathTo } from "@/lib/tree";
 import type { AppSettings, Effort, Memory, Message, MessageStatus, ModelRow, PlanStatus, Profile, Source, StreamEvent } from "@/lib/types";
+import { isOwner } from "./auth";
 import { getPlan } from "./billing";
 import { buildTurns, estimateTokens, type SavedSummary } from "./context";
 import { locked } from "./quality";
@@ -90,7 +91,7 @@ export async function checkLimits(profile: Profile, settings: AppSettings) {
   }
   const hit = async (key: string, seconds: number, max: number) =>
     must(await db.rpc("hit_rate_limit", { p_key: key, p_window_seconds: seconds, p_max: max })) as boolean;
-  if (!(await hit(`chat:minute:${profile.id}`, 60, settings.per_minute_limit))) {
+  if (!(isAdmin && isOwner(profile.email)) && !(await hit(`chat:minute:${profile.id}`, 60, settings.per_minute_limit))) {
     throw new ApiError(429, "You're sending messages very quickly. Wait a minute and try again.");
   }
   const daily = profile.daily_message_limit ?? settings.daily_message_limit;
@@ -121,7 +122,7 @@ export async function holdReply(profile: Profile, kind: ReplyKind): Promise<Hold
 }
 
 export const outOfCredits = (plan: PlanStatus) =>
-  new ApiError(402, `You've used your ${plan.plan_name} credits. They refill on ${fullDate(plan.period_end)}, or you can choose a bigger plan.`, "credits");
+  new ApiError(402, `${usedUp(plan)} You can also choose a bigger plan.`, "credits");
 
 export async function settleCredits(id: string, credits: number, userId: string) {
   const { error } = await adminClient().rpc("settle_credits", { p_charge: id, p_amount: Math.round(credits) });

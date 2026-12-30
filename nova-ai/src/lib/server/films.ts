@@ -6,7 +6,7 @@ import {
   changedParts, characterPrompt, chooseMethods, downstream, filmOutputs, filmPieces, FilmSettings, filmTimeline, heightOf, layOut, longestShot, NARRATOR, placePrompt,
   readJsonReply, scenePrompt, speaker, Story, storyboardPrompt, storyPrompt, tidyStory, voiceOf, type Methods, type Piece, type Scene,
 } from "@/lib/film";
-import { rankFor } from "@/lib/plans";
+import { filmCredits, rankFor } from "@/lib/plans";
 import { adminClient } from "@/lib/supabase/admin";
 import { FRAME, qualityName } from "@/lib/timeline";
 import type { Character, Creation, MediaModelOption, Profile, Series } from "@/lib/types";
@@ -308,8 +308,8 @@ export async function startFilm(film: FilmRow, profile: Profile) {
   const rows = await partsOf(film.id);
   const have = new Set(rows.filter((r) => r.status !== "failed").map((r) => r.part));
   const need = pieces.filter((p) => !have.has(p.part)).reduce((n, p) => n + p.credits, 0);
-  if (plan.limit !== null && profile.role !== "admin" && need > plan.limit - plan.used) {
-    throw new ApiError(402, `This film needs about ${need} credits and you have ${Math.max(0, plan.limit - plan.used)}. Make it shorter, or choose a bigger plan.`, "credits");
+  if (need > filmCredits(plan)) {
+    throw new ApiError(402, `This film needs about ${need} credits and you have ${filmCredits(plan)}. Make it shorter, or choose a bigger plan.`, "credits");
   }
   // Earlier failures are forgiven, so every piece gets a fresh set of tries.
   const attempts: Record<string, number> = { ...film.attempts };

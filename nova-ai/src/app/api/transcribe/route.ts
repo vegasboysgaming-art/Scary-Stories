@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/server/auth";
 import { getPlan } from "@/lib/server/billing";
 import { recordUsage } from "@/lib/server/chat";
 import { ApiError, logError, rateLimit, route } from "@/lib/server/http";
+import { usedUp } from "@/lib/plans";
 
 export const maxDuration = 60;
 const MODEL = "gpt-4o-mini-transcribe";
@@ -16,7 +17,7 @@ export const POST = route("transcribe", async (request) => {
   if (!isProviderConfigured("openai")) throw new ApiError(501, "Voice input isn't available in this browser.");
   await rateLimit(`transcribe:${user.id}`, 3600, 60, "You've used voice input a lot this hour. Try again later.");
   const plan = await getPlan(profile);
-  if (plan.limit !== null && plan.used >= plan.limit) throw new ApiError(402, "You've used your credits, so voice input is paused.", "credits");
+  if (plan.limit !== null && plan.used >= plan.limit) throw new ApiError(402, `${usedUp(plan)} Voice input is paused until then.`, "credits");
   if (Number(request.headers.get("content-length") ?? 0) > 4_000_000) {
     throw new ApiError(413, "That recording is too long. Keep it under about three minutes.");
   }

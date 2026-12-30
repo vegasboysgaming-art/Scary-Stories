@@ -93,7 +93,7 @@ describe.skipIf(!local)("database security", () => {
 
   it("keeps platform tables and admin functions private", async () => {
     for (const client of [bob, anon]) {
-      for (const table of ["models", "app_settings", "usage_events", "error_logs", "audit_log", "rate_limits", "subscriptions", "plans", "credit_charges", "media_models", "public_profiles", "posts", "post_likes", "post_comments", "follows", "reports"]) {
+      for (const table of ["models", "app_settings", "usage_events", "error_logs", "audit_log", "rate_limits", "subscriptions", "plans", "usage_windows", "credit_charges", "media_models", "public_profiles", "posts", "post_likes", "post_comments", "follows", "reports"]) {
         expect((await client.from(table).select("*")).error, table).not.toBeNull();
       }
       const calls: [string, object][] = [
@@ -160,6 +160,45 @@ describe.skipIf(!local)("database security", () => {
     expect((await status(bobId)).used).toBe(credit_limit);
     expect((await hold(bobId, 1)).outcome).toBe("short");
     expect((await admin.rpc("hold_credits", { p_user: bobId, p_kind: "test", p_amount: -50, p_count: 1, p_unlimited: false, p_reply: false })).error).not.toBeNull();
+  });
+
+  it("limits paid plans by 5-hour session and by week, and each refills at its own time", async () => {
+    const id = (await admin.auth.admin.createUser({ email: `limits${Date.now()}@example.test`, email_confirm: true })).data.user!.id;
+    await admin.from("profiles").update({ granted_plan: "pro" }).eq("id", id);
+    type Limit = { id: string; used: number; limit: number; resets: string | null };
+    const now = async () => (await admin.rpc("plan_status", { p_user: id })).data![0] as { used: number; credit_limit: number; resets: string; limits: Limit[] };
+    const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+    const start = await now();
+    expect(start.limits.map((l) => [l.id, l.used, l.resets])).toEqual([["session", 0, null], ["week", 0, null]]);
+    const [session, week] = start.limits.map((l) => l.limit);
+    // Everything at once still can't pass the session limit.
+    const holds = await Promise.all(Array.from({ length: 9 }, () => hold(id, session / 3)));
+    expect(holds.filter((h) => h.outcome === "ok")).toHaveLength(3);
+    const full = await now();
+    expect(full).toMatchObject({ used: session, credit_limit: session });
+    expect((Date.parse(full.resets) - Date.now()) / 3_600_000).toBeCloseTo(5, 1);
+    // Nothing can be charged past it either.
+    await admin.rpc("settle_credits", { p_charge: holds.find((h) => h.ids)!.ids![0], p_amount: 9_999_999 });
+    expect((await now()).used).toBe(session);
+    // Five hours later the session is new, and the week remembers.
+    const back = async (hours: number) => {
+      const then = ago(hours);
+      await admin.from("credit_charges").update({ created_at: then }).eq("user_id", id);
+      await admin.from("usage_windows").update({ session_start: then, week_start: then }).eq("user_id", id);
+    };
+    await back(5.1);
+    expect((await now()).limits).toMatchObject([{ used: 0, resets: null }, { used: session }]);
+    expect((await hold(id, week - session)).outcome).toBe("ok");
+    const spent = await now();
+    expect(spent.limits[1]).toMatchObject({ used: week });
+    // Both are used up now, so the one that takes longer is the one to wait for.
+    expect(Date.parse(spent.resets)).toBe(Date.parse(spent.limits[1].resets!));
+    await back(6);
+    expect((await hold(id, 1)).outcome).toBe("short");
+    await back(24 * 7 + 1);
+    expect((await now()).limits.map((l) => l.used)).toEqual([0, 0]);
+    expect((await hold(id, 1)).outcome).toBe("ok");
+    await admin.auth.admin.deleteUser(id);
   });
 
   it("lets a free account start only one reply at a time", async () => {

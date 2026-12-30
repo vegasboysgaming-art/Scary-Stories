@@ -1,4 +1,4 @@
-import type { MediaModelOption, MediaTask, PlanFeature, PlanStatus } from "./types";
+import type { MediaModelOption, MediaTask, Plan, PlanFeature, PlanStatus, UsageLimit } from "./types";
 
 /**
  * The quality system. Every tool, in the browser and on the server, asks these functions what a plan
@@ -60,7 +60,8 @@ export function eligible(models: MediaModelOption[], task: MediaTask, plan: Acce
   if (!hasFeature(plan, task)) return [];
   return models
     .filter((m) => m.ready && m.tasks.includes(task) && m.rank <= plan.rank)
-    .sort((a, b) => b.rank - a.rank || a.sort - b.sort);
+    // A song model that can't work without lyrics is never the automatic choice while another will do.
+    .sort((a, b) => +(a.options.lyrics === "required") - +(b.options.lyrics === "required") || b.rank - a.rank || a.sort - b.sort);
 }
 
 /** What a request costs in credits. Always a whole number, and never less than one. */
@@ -80,3 +81,31 @@ export const RESOLUTION_NAMES: Record<string, string> = {
   "2x": "2× larger", "4x": "4× larger",
 };
 export const resolutionName = (r: string) => RESOLUTION_NAMES[r] ?? r;
+
+export const LIMIT_NAMES: Record<UsageLimit["id"], string> = { session: "5-hour limit", week: "Weekly limit", month: "Monthly limit" };
+
+/** "2 hours 5 minutes", until a limit refills. Relative, so it's right in every time zone. */
+export function until(date: string | null, now = Date.now()) {
+  const minutes = Math.max(1, Math.ceil((Date.parse(date ?? "") - now) / 60_000)) || 1;
+  const say = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+  const [days, hours] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60)];
+  if (days) return hours ? `${say(days, "day")} ${say(hours, "hour")}` : say(days, "day");
+  return [hours && say(hours, "hour"), minutes % 60 && say(minutes % 60, "minute")].filter(Boolean).join(" ");
+}
+
+/** The limit that has run out, said in a sentence. */
+export function usedUp(plan: PlanStatus) {
+  const out = plan.limits.filter((l) => l.used >= l.limit).sort((a, b) => Date.parse(b.resets ?? "") - Date.parse(a.resets ?? ""))[0];
+  return out ? `You've reached your ${LIMIT_NAMES[out.id].toLowerCase()}. It resets in ${until(out.resets)}.` : "You've used your credits.";
+}
+
+/** What's left for a film. It can pause at the 5-hour limit and carry on later, so only the longer limits count. */
+export const filmCredits = (plan: PlanStatus) =>
+  plan.limits.filter((l) => l.id !== "session").reduce((least, l) => Math.min(least, Math.max(0, l.limit - l.used)), Infinity);
+
+/** What a plan allows, in words. */
+export function allowance(p: Pick<Plan, "session_credits" | "week_credits" | "credits">) {
+  const parts = ([[p.session_credits, "every 5 hours"], [p.week_credits, "a week"], [p.credits, "a month"]] as const).filter(([n]) => n !== null);
+  if (!parts.length) return "No credit limit";
+  return `${parts.map(([n, per]) => `${n!.toLocaleString("en-US")} ${per}`).join(", up to ").replace(/^([\d,]+)/, "$1 credits")}`;
+}

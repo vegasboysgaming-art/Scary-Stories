@@ -24,7 +24,7 @@ export default function TermsPage() {
       <h2>Mistakes</h2>
       <p>AI gets things wrong. Check anything important, and don’t rely on it for medical, legal or financial decisions.</p>
       <h2>Plans and credits</h2>
-      <p>Credits pay for what you make and refill each month. Unused ones don’t carry over. Paid plans renew until you cancel, which you can do at any time; you keep the plan until the end of the time you paid for. If something fails to generate, its credits go back to you.</p>
+      <p>Credits pay for what you make. Each plan has limits, such as how many you can use in 5 hours and in a week, shown on the plans page. Unused ones don’t carry over. Paid plans renew until you cancel, which you can do at any time; you keep the plan until the end of the time you paid for. If something fails to generate, its credits go back to you.</p>
       <h2>The service</h2>
       <p>We work to keep {brand.name} running, but can’t promise it’s always available or free of faults, and models may change or be withdrawn. As far as the law allows, we’re not responsible for losses that come from using it. Nothing here takes away rights the law gives you.</p>
       <h2>Ending</h2>

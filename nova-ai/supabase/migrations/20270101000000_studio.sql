@@ -9,6 +9,9 @@ create table public.plans (
   -- 0 is Free. A model or setting is open to every plan whose rank is at least its own.
   rank smallint not null unique check (rank between 0 and 9),
   -- Per billing period (Free: per calendar month). Null means unlimited.
+  -- How much can be used in any 5-hour session, in a week, and in a month. Null means no limit of that kind.
+  session_credits integer check (session_credits >= 0),
+  week_credits integer check (week_credits >= 0),
   credits integer check (credits >= 0),
   storage_mb integer check (storage_mb >= 0),
   -- Tools this plan opens, on top of what everyone has. The names are in src/lib/plans.ts.
@@ -22,14 +25,14 @@ create table public.plans (
   stripe_price_id text unique,
   enabled boolean not null default true
 );
-insert into public.plans (id, name, description, rank, credits, storage_mb, features, max_batch, max_parallel, priority, max_output) values
-  ('free', 'Free', 'Try every kind of tool with economical models', 0, 150, 500, '{}', 1, 2, 0, 8000),
-  ('pro', 'Pro', 'Better models, sharper results and more to work with', 1, 2000, 10000,
+insert into public.plans (id, name, description, rank, session_credits, week_credits, credits, storage_mb, features, max_batch, max_parallel, priority, max_output) values
+  ('free', 'Free', 'Try every kind of tool with economical models', 0, null, null, 150, 500, '{}', 1, 2, 0, 8000),
+  ('pro', 'Pro', 'Better models, sharper results and more to work with', 1, 300, 600, null, 10000,
     '{image_edit,image_to_video,audio_clean,sound_effects,music,video_enhance}', 2, 6, 10, 16000),
-  ('creator', 'Creator', 'Professional models and controls for people who publish', 2, 8000, 50000,
+  ('creator', 'Creator', 'Professional models and controls for people who publish', 2, 1200, 2500, null, 50000,
     '{image_edit,image_to_video,audio_clean,sound_effects,music,image_enhance,character_video,motion,video_edit,emotions,characters,story_voices,video_enhance}',
     4, 10, 20, 32000),
-  ('ultra', 'Ultra', 'The best models and highest settings the providers offer', 3, 30000, 200000,
+  ('ultra', 'Ultra', 'The best models and highest settings the providers offer', 3, 5000, 12000, null, 200000,
     '{image_edit,image_to_video,audio_clean,sound_effects,music,image_enhance,character_video,motion,video_edit,emotions,characters,story_voices,video_enhance,voice_design}',
     4, 20, 30, null);
 
@@ -77,6 +80,14 @@ create table public.credit_charges (
 );
 create index on public.credit_charges (user_id, created_at);
 create index on public.credit_charges (email_hash, created_at) where free;
+
+-- When each person's current 5-hour session and week began. Both start with the first thing used after the last one ended.
+create table public.usage_windows (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  session_start timestamptz,
+  week_start timestamptz
+);
+alter table public.usage_windows enable row level security;
 
 alter table public.usage_events drop constraint usage_events_kind_check;
 alter table public.usage_events add constraint usage_events_kind_check check (kind in
@@ -420,11 +431,11 @@ alter table public.follows enable row level security;
 alter table public.reports enable row level security;
 
 -- Everything not granted below is reachable only through this app's server.
-revoke all on public.plans, public.credit_charges, public.folders, public.creations, public.media_models,
+revoke all on public.plans, public.usage_windows, public.credit_charges, public.folders, public.creations, public.media_models,
   public.series, public.characters, public.designed_voices, public.films,
   public.public_profiles, public.posts, public.post_likes, public.post_comments, public.follows, public.reports
   from anon, authenticated;
-grant all on public.plans, public.credit_charges, public.folders, public.creations, public.media_models,
+grant all on public.plans, public.usage_windows, public.credit_charges, public.folders, public.creations, public.media_models,
   public.series, public.characters, public.designed_voices, public.films,
   public.public_profiles, public.posts, public.post_likes, public.post_comments, public.follows, public.reports
   to service_role;
@@ -457,33 +468,61 @@ language sql stable security definer set search_path = '' as $$
   where o.bucket_id in ('attachments', 'creations') and (storage.foldername(o.name))[1] = p_user::text;
 $$;
 
+-- Start of the period in progress, or null when nothing has been used since the last one ended. Charges are looked at too,
+-- so a free account that is deleted and made again carries on where it was.
+create function public.window_start(p_user uuid, p_hash text, p_free boolean, p_saved timestamptz, p_length interval) returns timestamptz
+language sql stable security definer set search_path = '' as $$
+  select case when p_saved > now() - p_length then p_saved else (
+    select min(c.created_at) from public.credit_charges c
+    where c.created_at > greatest(now() - p_length, p_saved + p_length) and not c.unlimited and c.amount > 0
+      and case when p_free then c.free and c.email_hash = p_hash else not c.free and c.user_id = p_user end) end;
+$$;
+
+-- used and credit_limit describe whichever limit is closest to running out, and resets is when that one refills. limits has all of them.
 create function public.plan_status(p_user uuid)
-returns table (plan text, plan_name text, rank smallint, used bigint, credit_limit integer, storage_used bigint,
+returns table (plan text, plan_name text, rank smallint, used bigint, credit_limit integer, resets timestamptz, limits jsonb, storage_used bigint,
   storage_limit_mb integer, features text[], max_batch smallint, max_parallel smallint, priority smallint, max_output integer,
   period_end timestamptz, cancels boolean, payment_problem boolean, complimentary boolean, has_billing boolean)
 language sql stable security definer set search_path = '' as $$
   with x as (
     select p.id, p.granted_plan, public.email_hash(p.email) as hash, s.customer_id, s.period_start,
-      s.period_end, s.status, s.plan_id, coalesce(s.cancels, false) as cancels,
+      s.period_end, s.status, s.plan_id, coalesce(s.cancels, false) as cancels, w.session_start, w.week_start,
       -- A few days' grace, in case Stripe's renewal notice is late.
       coalesce(s.status in ('active', 'trialing') and s.period_end > now() - interval '3 days', false) as paid
-    from public.profiles p left join public.subscriptions s on s.user_id = p.id
+    from public.profiles p left join public.subscriptions s on s.user_id = p.id left join public.usage_windows w on w.user_id = p.id
     where p.id = p_user
   ), y as (
     select x.*, case when x.paid then x.plan_id else coalesce(x.granted_plan, 'free') end as current,
-      case when x.paid then x.period_start else date_trunc('month', now()) end as since
+      case when x.paid then x.period_start else date_trunc('month', now()) end as since,
+      case when x.paid then x.period_end else date_trunc('month', now()) + interval '1 month' end as until
     from x
+  ), periods as (
+    select 1 as place, 'session' as id, l.session_credits as most, a.start, a.start + interval '5 hours' as ends
+      from y join public.plans l on l.id = y.current,
+      lateral (select public.window_start(y.id, y.hash, y.current = 'free', y.session_start, interval '5 hours') as start) a
+    union all
+    select 2, 'week', l.week_credits, a.start, a.start + interval '7 days'
+      from y join public.plans l on l.id = y.current,
+      lateral (select public.window_start(y.id, y.hash, y.current = 'free', y.week_start, interval '7 days') as start) a
+    union all
+    select 3, 'month', l.credits, y.since, y.until from y join public.plans l on l.id = y.current
+  ), counted as (
+    select p.*, (select coalesce(sum(c.amount), 0)::bigint from public.credit_charges c, y
+      where c.created_at >= p.start and not c.unlimited
+        and case when y.current = 'free' then c.free and c.email_hash = y.hash else not c.free and c.user_id = y.id end) as used
+    from periods p where p.most is not null
+  ), tight as (
+    select * from counted order by greatest(most - used, 0), ends desc nulls last limit 1
   )
-  select l.id, l.name, l.rank,
-    (select coalesce(sum(c.amount), 0)::bigint from public.credit_charges c where c.created_at >= y.since and not c.unlimited
-      and case when y.current = 'free' then c.free and c.email_hash = y.hash else not c.free and c.user_id = y.id end),
-    l.credits, public.storage_used(y.id), l.storage_mb, l.features, l.max_batch, l.max_parallel, l.priority, l.max_output,
-    case when y.paid then y.period_end else date_trunc('month', now()) + interval '1 month' end,
+  select l.id, l.name, l.rank, coalesce(t.used, 0), t.most, t.ends,
+    coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'used', c.used, 'limit', c.most, 'start', c.start, 'resets', c.ends) order by c.place) from counted c), '[]'),
+    public.storage_used(y.id), l.storage_mb, l.features, l.max_batch, l.max_parallel, l.priority, l.max_output,
+    y.until,
     y.paid and y.cancels,
     coalesce(y.status in ('past_due', 'unpaid', 'incomplete'), false),
     y.granted_plan is not null and not y.paid,
     y.customer_id is not null
-  from y join public.plans l on l.id = y.current;
+  from y join public.plans l on l.id = y.current left join tight t on true;
 $$;
 
 -- Sets credits aside before anything is sent to a provider: p_count charges of p_amount each, or none at all.
@@ -495,10 +534,13 @@ declare
   s record;
   who text;
   made uuid[];
+  moment timestamptz;
 begin
   if p_amount < 0 or p_count not between 1 and 4 then raise exception 'Invalid charge'; end if;
   -- The lock makes simultaneous requests queue up, so together they can't go over.
   select public.email_hash(email) into who from public.profiles where id = p_user for update;
+  -- Not now(), which is when the request arrived: one that waited for the lock would count as before the session it's in.
+  moment := clock_timestamp();
   select * into s from public.plan_status(p_user);
   if not p_unlimited then
     if s.credit_limit is not null and s.used + p_amount::bigint * p_count > s.credit_limit then
@@ -511,9 +553,15 @@ begin
       return;
     end if;
   end if;
+  if not p_unlimited then
+    insert into public.usage_windows as w (user_id, session_start, week_start)
+    select p_user, coalesce(max(x.start) filter (where x.id = 'session'), moment), coalesce(max(x.start) filter (where x.id = 'week'), moment)
+      from jsonb_to_recordset(s.limits) as x(id text, start timestamptz)
+    on conflict (user_id) do update set session_start = excluded.session_start, week_start = excluded.week_start;
+  end if;
   with new as (
-    insert into public.credit_charges (user_id, email_hash, kind, amount, free, unlimited)
-    select p_user, who, p_kind, p_amount, s.rank = 0, p_unlimited from generate_series(1, p_count) returning id
+    insert into public.credit_charges (user_id, email_hash, kind, amount, free, unlimited, created_at)
+    select p_user, who, p_kind, p_amount, s.rank = 0, p_unlimited, moment from generate_series(1, p_count) returning id
   ) select array_agg(id) into made from new;
   return query select 'ok', made;
 end $$;

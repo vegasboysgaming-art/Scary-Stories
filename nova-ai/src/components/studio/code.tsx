@@ -75,7 +75,7 @@ function Workspace({ project }: { project: Creation }) {
   const end = useRef<HTMLDivElement>(null);
   const web = "index.html" in p.files;
   const saving = useAutosave(useMemo(() => ({ title, p }), [title, p]), (v) => api(`/api/creations/${project.id}`, { method: "PATCH", body: { title: v.title.trim() || "Untitled project", content: v.p } }).catch((e) => { store.getState().fail(e); throw e; }));
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [text, p.turns.length]);
+  useEffect(() => void end.current?.scrollIntoView({ block: "end" }), [text, p.turns.length]);
   const send = async (words: string) => {
     if (!words.trim() || busy) return;
     const turns: Turn[] = [...p.turns, { role: "user", text: words.trim() }];

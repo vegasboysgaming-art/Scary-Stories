@@ -12,6 +12,8 @@ const Patch = z
   .object({
     name: z.string().trim().min(1).max(40),
     description: z.string().trim().max(200),
+    session_credits: limit(100_000_000),
+    week_credits: limit(100_000_000),
     credits: limit(100_000_000),
     features: z.array(z.enum(Object.keys(FEATURES) as [PlanFeature, ...PlanFeature[]])),
     max_batch: z.number().int().min(1).max(4),

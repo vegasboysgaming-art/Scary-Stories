@@ -7,7 +7,7 @@ import { api, messageOf } from "@/lib/api";
 import { mediaUrl, useCreation, useCreations, useGenerate } from "@/lib/creations";
 import { FILM_LENGTHS, FILM_STYLES, type FilmSettings } from "@/lib/film";
 import { fullDate } from "@/lib/format";
-import { RANK_NAMES } from "@/lib/plans";
+import { filmCredits, RANK_NAMES } from "@/lib/plans";
 import type { Creation, MediaTask } from "@/lib/types";
 import { goTo, useApp, useAppStore } from "@/store/app";
 import { AssetPicker, Card, costFor, Credits, Empty, FileSlot, GenerateButton, ImprovePrompt, ModelPicker, NotSetUp, Page, Tabs, useMediaSettings, useTask } from "./controls";
@@ -94,7 +94,7 @@ function FilmMaker() {
       old = true;
     };
   }, [key]);
-  const left = plan.limit === null ? Infinity : plan.limit - plan.used;
+  const left = filmCredits(plan);
   const short = offer?.ready && offer.credits > left;
   const start = async () => {
     setBusy(true);

@@ -1,7 +1,7 @@
 import { unzipSync, strFromU8 } from "fflate";
 import { describe, expect, it } from "vitest";
 import { slidesFrom, toDocx, toPptx } from "@/lib/export";
-import { creditCost, eligible, hasFeature, rankFor } from "@/lib/plans";
+import { allowance, filmCredits, until, usedUp, creditCost, eligible, hasFeature, rankFor } from "@/lib/plans";
 import { bundle, filesIn, resolvePath, wordsIn } from "@/lib/project";
 import { parseCsv, sheetFrom, toCsv, toXlsx, valueOf } from "@/lib/sheet";
 import type { MediaModelOption } from "@/lib/types";
@@ -79,4 +79,29 @@ describe("plans", () => {
     expect(hasFeature({ rank: 3, features: [] }, "music")).toBe(false);
   });
   it("prices by length and setting", () => expect(creditCost(model, { duration: 5, resolution: "4K" })).toBe(100));
+});
+
+describe("usage limits", () => {
+  const hour = 3_600_000;
+  const at = (ms: number) => new Date(Date.now() + ms).toISOString();
+  it("says when a limit resets", () => {
+    const now = Date.parse("2027-01-01T00:00:00Z");
+    expect(until("2027-01-01T02:05:00Z", now)).toBe("2 hours 5 minutes");
+    expect(until("2027-01-01T05:00:00Z", now)).toBe("5 hours");
+    expect(until("2027-01-04T01:30:00Z", now)).toBe("3 days 1 hour");
+    expect(until("2026-12-31T23:00:00Z", now)).toBe("1 minute");
+  });
+  it("names the limit that keeps someone waiting, and lets films run past a session", () => {
+    const limits = [{ id: "session", used: 300, limit: 300, resets: at(2 * hour) }, { id: "week", used: 400, limit: 600, resets: at(90 * hour) }];
+    expect(usedUp({ limits } as never)).toMatch(/5-hour limit. It resets in 2 hours/);
+    expect(filmCredits({ limits } as never)).toBe(200);
+    expect(filmCredits({ limits: [] } as never)).toBe(Infinity);
+    limits[1].used = 600;
+    expect(usedUp({ limits } as never)).toMatch(/weekly limit/);
+  });
+  it("describes an allowance", () => {
+    expect(allowance({ session_credits: 300, week_credits: 6000, credits: null })).toBe("300 credits every 5 hours, up to 6,000 a week");
+    expect(allowance({ session_credits: null, week_credits: null, credits: 150 })).toBe("150 credits a month");
+    expect(allowance({ session_credits: null, week_credits: null, credits: null })).toBe("No credit limit");
+  });
 });

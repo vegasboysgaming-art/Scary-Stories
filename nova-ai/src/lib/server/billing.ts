@@ -4,6 +4,7 @@ import { brand } from "@/config/brand";
 import { FEATURES } from "@/lib/plans";
 import { adminClient } from "@/lib/supabase/admin";
 import type { Offer, Plan, PlanStatus, Profile } from "@/lib/types";
+import { isOwner } from "./auth";
 import { ApiError, logError, must } from "./http";
 
 const secretKey = () => process.env.STRIPE_SECRET_KEY;
@@ -38,18 +39,22 @@ export function stripeClient() {
 
 const siteUrl = (path: string) => new URL(path, brand.url).toString();
 
-/** What someone has used and has left. Administrators are never limited. */
-export async function getPlan(profile: Pick<Profile, "id" | "role">): Promise<PlanStatus> {
+/** What someone has used and has left. Administrators are never limited, and the owner has the top plan without paying. */
+export async function getPlan(profile: Pick<Profile, "id" | "role" | "email">): Promise<PlanStatus> {
   const [row] = must(await adminClient().rpc("plan_status", { p_user: profile.id })) as (Omit<PlanStatus, "limit"> & { credit_limit: number | null })[];
   if (!row) throw new ApiError(401, "Please sign in again.");
   const { credit_limit, used, ...rest } = row;
   const admin = profile.role === "admin";
+  const owner = admin && isOwner(profile.email);
+  const top = owner ? (await getPlans()).at(-1) : undefined;
   return {
     ...rest,
     used: Number(used),
     storage_used: Number(rest.storage_used),
     limit: admin ? null : credit_limit,
-    ...(admin ? { rank: 9, storage_limit_mb: null, features: Object.keys(FEATURES) as PlanStatus["features"], max_batch: 4, max_parallel: 12, priority: 100, max_output: null } : {}),
+    ...(admin ? { limits: [], resets: null } : {}),
+    ...(admin ? { rank: 9, storage_limit_mb: null, features: Object.keys(FEATURES) as PlanStatus["features"], max_batch: 4, max_parallel: 20, priority: 100, max_output: null } : {}),
+    ...(top ? { plan: top.id, plan_name: top.name, complimentary: true, payment_problem: false, owner: true } : {}),
   };
 }
 
@@ -91,6 +96,7 @@ async function customerFor(stripe: Stripe, profile: Profile): Promise<string> {
 
 /** Where to send someone who wants to subscribe. */
 export async function startCheckout(profile: Profile, planId: string): Promise<string> {
+  if (profile.role === "admin" && isOwner(profile.email)) throw new ApiError(409, "You own this site, so everything is already yours for free.");
   const price = (await getPlans()).find((p) => p.id === planId && p.enabled)?.stripe_price_id;
   if (!price || !secretKey()) throw new ApiError(503, "This plan isn't on sale yet. Please check back soon.");
   const stripe = stripeClient();

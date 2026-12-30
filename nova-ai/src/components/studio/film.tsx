@@ -12,6 +12,7 @@ import { FRAME, qualityName } from "@/lib/timeline";
 import type { Creation, PlanStatus } from "@/lib/types";
 import { EMOTIONS, type VoiceChoice } from "@/lib/voices";
 import { goTo, useAppStore } from "@/store/app";
+import { filmCredits } from "@/lib/plans";
 import { Card, Credits, Empty } from "./controls";
 import { clock } from "./media";
 import { useCast, VoiceButton } from "./voices";
@@ -149,7 +150,7 @@ function Ready({ view, act, take }: { view: View; act: (b: Record<string, unknow
             <div>
               <p className="font-medium">{waiting ? "The first pass is ready to check" : film.status === "review" ? "Read the storyboard, change anything, then film it" : "Paused"}</p>
               <p className="text-sm text-ink-2">
-                {pieces.length ? <>{credits.left > 0 ? <>{waiting || film.status === "paused" ? "Finishing it" : "Making it"} uses about <Credits n={credits.left} />. </> : null}You have {view.plan.limit === null ? "no limit" : `${Math.max(0, view.plan.limit - view.plan.used).toLocaleString()} left`}.</> : `Films need ${view.missing.join(" and ")} to be connected.`}
+                {pieces.length ? <>{credits.left > 0 ? <>{waiting || film.status === "paused" ? "Finishing it" : "Making it"} uses about <Credits n={credits.left} />. </> : null}You have {view.plan.limit === null ? "no limit" : `${filmCredits(view.plan).toLocaleString()} left`}.{view.plan.limits.some((l) => l.id === "session" && credits.left > l.limit - l.used) && " It will pause when it reaches your 5-hour limit, and you can carry on once that resets."}</> : `Films need ${view.missing.join(" and ")} to be connected.`}
               </p>
             </div>
             <Button busy={busy === "start"} disabled={!pieces.length || !saved} onClick={() => run("start", { action: "start" })}><Film size={16} /> {waiting ? "Finish the film" : film.status === "review" ? "Start filming" : "Carry on"}</Button>

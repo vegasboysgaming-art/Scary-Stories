@@ -43,7 +43,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       .then((r) => must(r) as { kind: string; provider: string; requests: number; people: number; failures: number; cost: number }[]),
     adminClient().from("creations").select("id", { count: "exact", head: true }).in("status", ["queued", "running"]),
     adminClient().from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
-    adminClient().from("subscriptions").select("plan").in("status", ["active", "trialing", "past_due"]).then((r) => must(r) as { plan: string }[]),
+    adminClient().from("subscriptions").select("plan_id").in("status", ["active", "trialing", "past_due"]).then((r) => must(r) as { plan_id: string }[]),
   ]);
   const ready = models.filter((m) => m.enabled && isProviderConfigured(m.provider));
   const budget = settings.monthly_budget_usd;

@@ -4,7 +4,7 @@ import { extensionOf, imageSize, sniffMedia } from "@/lib/media/inputs";
 import { MEDIA_PROVIDERS, mediaReady } from "@/lib/media/registry";
 import type { MediaModel, MediaOutput, MediaRequest, MediaResult } from "@/lib/media/types";
 import { adminClient } from "@/lib/supabase/admin";
-import { fullDate } from "@/lib/format";
+import { until, usedUp } from "@/lib/plans";
 import type { AudioItem, Timeline } from "@/lib/timeline";
 import type { Creation, MediaKind, MediaModelOption, MediaTask, PlanStatus, Profile } from "@/lib/types";
 import { editSound, measure, mixSound, render, reshape, soundOf, type SoundEdit } from "./ffmpeg";
@@ -303,7 +303,7 @@ export async function enqueue(profile: Pick<Profile, "id" | "role">, plan: PlanS
     const left = Math.max(0, (plan.limit ?? 0) - plan.used);
     throw new ApiError(
       402,
-      left > 0 ? `This needs ${job.credits * count} credits and you have ${left}. Try a shorter or lighter option, or choose a bigger plan.` : `You've used your ${plan.plan_name} credits. They refill on ${fullDate(plan.period_end)}, or you can choose a bigger plan.`,
+      left > 0 ? `This needs ${job.credits * count} credits and you have ${left} left${plan.resets ? ` for the next ${until(plan.resets)}` : ""}. Try a shorter or lighter option, or choose a bigger plan.` : `${usedUp(plan)} You can also choose a bigger plan.`,
       "credits",
     );
   }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Notice } from "@/components/auth/auth-shell";
 import { Button, Dialog, Field, Switch } from "@/components/ui";
-import { FEATURES } from "@/lib/plans";
+import { allowance, FEATURES } from "@/lib/plans";
 import type { Plan, PlanFeature } from "@/lib/types";
 import { useAdmin } from "./use-admin";
 
@@ -14,7 +14,7 @@ export function PlanManager({ plans, prices, stripe }: { plans: Plan[]; prices: 
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState("usd");
   const change = (p: Partial<Plan>) => setDraft((d) => d && { ...d, ...p });
-  const number = (key: "credits" | "storage_mb" | "max_output" | "max_batch" | "max_parallel" | "priority", label: string, hint?: string, empty = true, max?: number) => (
+  const number = (key: "session_credits" | "week_credits" | "credits" | "storage_mb" | "max_output" | "max_batch" | "max_parallel" | "priority", label: string, hint?: string, empty = true, max?: number) => (
     <Field label={label} hint={hint}>{(p) => <input {...p} type="number" min={0} max={max} required={!empty} placeholder={empty ? "No limit" : undefined} className="field" value={draft![key] === null || Number.isNaN(draft![key]) ? "" : draft![key]!} onChange={(e) => change({ [key]: e.target.value === "" ? (empty ? null : NaN) : e.target.valueAsNumber })} />}</Field>
   );
   return (
@@ -28,7 +28,7 @@ export function PlanManager({ plans, prices, stripe }: { plans: Plan[]; prices: 
           <section key={p.id} aria-label={p.name} className="rounded-2xl border border-line bg-raised p-5">
             <div className="flex items-baseline justify-between gap-3"><h2 className="font-display text-lg font-semibold">{p.name}</h2><span className="text-sm text-ink-2">{p.id === "free" ? "Free" : (prices[p.id] ?? "No price")}{!p.enabled && ", hidden"}</span></div>
             <p className="text-[15px] text-ink-2">{p.description}</p>
-            <p className="mt-3 text-[15px]">{p.credits === null ? "Unlimited" : p.credits.toLocaleString()} credits a month, {p.features.length} extra tools, {p.max_parallel} jobs at once</p>
+            <p className="mt-3 text-[15px]">{allowance(p)}. {p.features.length} extra tools, {p.max_parallel} jobs at once</p>
             <div className="mt-4 flex gap-2">
               <Button size="sm" variant="secondary" onClick={() => setDraft(p)}>Edit {p.name}</Button>
               {p.id !== "free" && <Button size="sm" variant="secondary" disabled={!stripe} onClick={() => (setAmount(""), setPricing(p))}>{prices[p.id] ? "Change price" : "Set price"}</Button>}
@@ -54,14 +54,16 @@ export function PlanManager({ plans, prices, stripe }: { plans: Plan[]; prices: 
         {draft && (
           <form className="space-y-4" onSubmit={async (e) => {
             e.preventDefault();
-            const { name, description, credits, features, max_batch, max_parallel, priority, max_output, storage_mb, enabled } = draft;
-            if (await run(`/api/admin/plans/${draft.id}`, "PATCH", { name, description, credits, features, max_batch, max_parallel, priority, max_output, storage_mb, ...(draft.id !== "free" && { enabled }) }, `${name} saved.`)) setDraft(null);
+            const { name, description, session_credits, week_credits, credits, features, max_batch, max_parallel, priority, max_output, storage_mb, enabled } = draft;
+            if (await run(`/api/admin/plans/${draft.id}`, "PATCH", { name, description, session_credits, week_credits, credits, features, max_batch, max_parallel, priority, max_output, storage_mb, ...(draft.id !== "free" && { enabled }) }, `${name} saved.`)) setDraft(null);
           }}>
             {notice?.tone === "error" && <Notice tone="error">{notice.text}</Notice>}
             <Field label="Name">{(p) => <input {...p} required maxLength={40} className="field" value={draft.name} onChange={(e) => change({ name: e.target.value })} />}</Field>
             <Field label="Description">{(p) => <input {...p} maxLength={200} className="field" value={draft.description} onChange={(e) => change({ description: e.target.value })} />}</Field>
             <div className="grid grid-cols-2 gap-3">
-              {number("credits", "Credits a month")}
+              {number("session_credits", "Credits every 5 hours", "Starts with the first thing they use.")}
+              {number("week_credits", "Credits a week")}
+              {number("credits", "Credits a month", "Leave empty to use only the other two.")}
               {number("storage_mb", "Storage (MB)")}
               {number("max_output", "Longest reply (tokens)")}
               {number("max_batch", "Results at once", undefined, false, 4)}
